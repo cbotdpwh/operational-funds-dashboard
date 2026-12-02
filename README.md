@@ -23,12 +23,13 @@ Live page: https://cbotdpwh.github.io/operational-funds-dashboard/
 
 The **DbA + OKB / DbA / OKB / Other** tabs at the top switch every page at once.
 
-**Motion and hover.** The cover enters once (the seal settles, the title rises line
-by line). Panes lift 2px with a deeper border and a faint light that follows the pointer.
-The tab pill glides to the chosen program, and charts grow while figures count to their
-new values. Buttons step and press, and links draw their underline. Timings come from
-[tasteskill](https://github.com/Leonxlnx/taste-skill)'s motion layer (MIT): 150 ms in,
-120 ms out, no bounce. With *Reduce motion* turned on, everything shows in its final state.
+**Motion and hover.** Switching program tabs updates the page in place: numbers count to their new
+values, text that changes fades out and back in, and bars and meters glide to their new length (no page
+flash). The cover enters once, cards cascade in when a page opens, and panes lift and grow slightly on hover
+with a faint light under the pointer. While loading, shimmering placeholders show the page's shape. The peak
+month is flagged in DPWH orange. Timings come from [tasteskill](https://github.com/Leonxlnx/taste-skill)'s
+motion layer (MIT) and a predictive-analytics design brief (fade + 16px rise, 80 ms cascades, 200 ms hover).
+With *Reduce motion* turned on, everything shows in its final state.
 
 ## Matches the workbook
 

@@ -30,7 +30,7 @@
   --shadow-card:0 3px 12px rgba(31,49,73,.05);--shadow-lift:0 1px 2px rgba(31,49,73,.06),0 16px 32px -16px rgba(31,49,73,.28);--shadow-dialog:0 12px 32px rgba(31,49,73,.18);
   --topbar:64px;--sidebar:256px;--content-max:1280px;
   --f-display:"Barlow Condensed","Arial Narrow",Impact,sans-serif;--f-body:Inter,Arial,system-ui,sans-serif;--f-code:"JetBrains Mono",Consolas,monospace;
-  --m-in:150ms;--m-out:120ms;--m-press:90ms;--m-panel:200ms;--m-close:120ms;--m-slide:240ms;--m-card:180ms;
+  --m-in:150ms;--m-out:120ms;--m-press:90ms;--m-panel:200ms;--m-close:120ms;--m-slide:240ms;--m-card:200ms;
   --m-ease:cubic-bezier(.2,.8,.2,1);--m-ease-io:cubic-bezier(.65,0,.35,1);--m-ease-enter:cubic-bezier(.22,1,.36,1);--m-ease-tab:cubic-bezier(.3,.9,.3,1);
 }
 *{box-sizing:border-box}
@@ -58,7 +58,7 @@ button{font:inherit;color:inherit}
 
 /* ---------- Buttons and chips ---------- */
 .btn{display:inline-flex;align-items:center;gap:var(--s2);height:40px;padding:0 var(--s4);border-radius:var(--r-input);border:1px solid transparent;font:600 14px/1 var(--f-body);text-decoration:none;cursor:pointer;white-space:nowrap;
-  transition:background-color var(--m-out) var(--m-ease),color var(--m-out) var(--m-ease),border-color var(--m-out) var(--m-ease),transform var(--m-press) var(--m-ease)}
+  transition:background-color var(--m-out) var(--m-ease),color var(--m-out) var(--m-ease),border-color var(--m-out) var(--m-ease),transform var(--m-press) var(--m-ease),box-shadow var(--m-out) var(--m-ease)}
 .btn svg{width:18px;height:18px;flex:none}
 .btn-primary{background:var(--primary);color:#fff}
 .btn-primary:hover{background:var(--primary-hover)}
@@ -114,6 +114,7 @@ main{margin-left:var(--sidebar);padding:0 var(--s8) var(--s8);min-height:calc(10
 .tab-ind{position:absolute;left:0;right:0;top:4px;bottom:4px;z-index:0;background:var(--navy-900);pointer-events:none;
   clip-path:inset(0 calc(100% - var(--x,4px) - var(--w,0px)) 0 var(--x,4px) round 999px);transition:clip-path .42s var(--m-ease-tab)}
 .tab-ind.is-jump{transition:none}
+.tabs:empty{visibility:hidden}
 .tab{position:relative;z-index:1;height:36px;padding:0 16px;border:0;border-radius:var(--r-pill);background:transparent;font:600 13.5px/1 var(--f-body);color:var(--muted);cursor:pointer;white-space:nowrap;
   transition:color .3s var(--m-ease),background-color var(--m-out) var(--m-ease),transform var(--m-press) var(--m-ease)}
 .tab small{font-weight:500;opacity:.75;margin-left:6px;font-variant-numeric:tabular-nums}
@@ -133,7 +134,9 @@ main{margin-left:var(--sidebar);padding:0 var(--s8) var(--s8);min-height:calc(10
 .grid{display:grid;gap:var(--s6)}
 .g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media (hover:hover) and (pointer:fine){
-  .card:not(.flat):hover{transform:translateY(-2px);border-color:var(--border-strong);box-shadow:var(--shadow-lift);transition-duration:var(--m-card)}
+  .card:not(.flat):hover{transform:translateY(-2px) scale(1.012);border-color:var(--border-strong);box-shadow:var(--shadow-lift);transition-duration:var(--m-card)}
+  :is(.kpi,.fact):hover{transform:translateY(-2px) scale(1.02)!important}
+  .btn-primary:hover{box-shadow:0 8px 16px -8px rgba(36,57,84,.55)}
   .card:not(.flat):hover::after{opacity:1;transition-duration:var(--m-card)}
   .btn:hover{transform:translateY(-1px);transition-duration:var(--m-in),var(--m-in),var(--m-in),var(--m-press)}
   .btn:active{transform:translateY(1px) scale(.985)}
@@ -373,11 +376,36 @@ body.presenting .progress{display:block;position:fixed;left:0;top:0;width:100%;h
 @keyframes m-wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 @keyframes m-wipe-l{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}
 @keyframes m-settle{from{transform:scale(.94)}}
-@keyframes m-page{from{opacity:0;transform:translateY(8px)}}
+@keyframes m-page{from{opacity:0;transform:translateY(14px)}}
 @keyframes m-swap{from{opacity:0;transform:translateY(4px)}}
 @keyframes m-dlg{from{opacity:0;transform:translateY(8px) scale(.98)}}
 @keyframes m-dlg-out{to{opacity:0;transform:translateY(4px) scale(.99)}}
 @keyframes m-edge{from{transform:scaleY(0)}}
+
+/* Values that change glide instead of jumping: registered properties let the bar lengths transition */
+@property --p{syntax:"<number>";inherits:false;initial-value:0}
+@property --a{syntax:"<number>";inherits:false;initial-value:0}
+@property --b{syntax:"<number>";inherits:false;initial-value:0}
+.hbar-fill,.bb{transition:--p 700ms var(--m-ease-enter)}
+.bb .r{transition:--a 700ms var(--m-ease-enter)}
+.bb .f{transition:--b 700ms var(--m-ease-enter)}
+.meter i{transition:width 700ms var(--m-ease-enter)}
+.col-bar{transition:height 700ms var(--m-ease-enter),background-color var(--m-out) var(--m-ease)}
+.segbar .part{transition:flex-grow 700ms var(--m-ease-enter),opacity var(--m-out) var(--m-ease)}
+/* Anomaly: the peak month is flagged in DPWH orange */
+.col-bar.peak{background:var(--orange-500)}
+.col-cap.peak{color:var(--orange-700)}
+/* Page opens: cards cascade in, 80 ms apart (fade + 16px rise, 480 ms) */
+@keyframes m-up16{from{opacity:0;transform:translateY(16px)}}
+.page-in :is(.kpis,.reg-facts,.grid)>.card{animation:m-up16 480ms var(--m-ease-enter) both}
+.page-in :is(.kpis,.reg-facts,.grid)>.card:nth-child(2){animation-delay:80ms}
+.page-in :is(.kpis,.reg-facts,.grid)>.card:nth-child(3){animation-delay:160ms}
+.page-in :is(.kpis,.reg-facts,.grid)>.card:nth-child(4){animation-delay:240ms}
+/* Loading: shimmering placeholders shaped like the page, not a spinner */
+@keyframes m-shimmer{from{background-position:100% 0}to{background-position:-100% 0}}
+.skel{display:grid;gap:var(--s6);max-width:var(--content-max);margin:0 auto}
+.skel[hidden]{display:none}
+.sk{border-radius:var(--r-card);background:linear-gradient(90deg,#e9eef6 0%,#f5f7fb 45%,#e9eef6 90%);background-size:200% 100%;animation:m-shimmer 1.4s linear infinite}
 
 /* Every remaining action eases instead of snapping */
 @keyframes m-row{from{opacity:0;transform:translateY(6px)}}
@@ -398,7 +426,7 @@ body.pres-in :is(main,.topbar,.sidebar){animation:m-fade 360ms var(--m-ease) bot
 .fact,.kpi,.hero-card{will-change:auto}
 
 /* Page change and program switch */
-.page.page-in{animation:m-page 320ms var(--m-ease-enter) both}
+.page.page-in{animation:m-page 400ms var(--m-ease-enter) both}
 .page.swap-in{animation:m-swap 350ms var(--m-ease-enter) both}
 main.swapping .page:not([hidden]){opacity:0;transition:opacity var(--m-close) var(--m-ease)}
 dialog[open]{animation:m-dlg var(--m-panel) var(--m-ease-enter)}
@@ -547,7 +575,11 @@ body.presenting .slide.pending .segbar{clip-path:inset(0 100% 0 0)}
       <div class="ctx-meta" id="ctxMeta"></div>
     </div>
   </div>
-  <div id="loading" class="state"><div class="spinner" aria-hidden="true"></div><p>Loading the latest figures…</p></div>
+  <div id="loading" class="skel" role="status" aria-label="Loading the latest figures">
+    <div class="sk" style="height:300px"></div>
+    <div class="grid g4"><div class="sk" style="height:112px"></div><div class="sk" style="height:112px"></div><div class="sk" style="height:112px"></div><div class="sk" style="height:112px"></div></div>
+    <div class="sk" style="height:220px"></div>
+  </div>
   <section class="page" data-page="overview" hidden aria-label="Executive summary"><div id="slides"></div></section>
   <section class="page" data-page="requests" hidden>
     <div class="page-head"><div><p class="overline">Details</p><h1 class="page-heading">Fund requests</h1><p>Every project in the workbook for the program chosen above. Select a control number for its details.</p></div></div>
@@ -669,6 +701,55 @@ function closeDlg() {
   d.classList.add("closing"); setTimeout(() => { d.classList.remove("closing"); d.close(); }, 120);
 }
 
+/* ---------------- Morph: update only what changed ----------------
+   When the program tab changes (or new figures arrive), the new markup is compared with what is
+   on screen instead of replacing the page: numbers count to their new value, changed text fades
+   out and back in, bars and meters glide to their new length. A part whose structure changed
+   (a different number of bars, say) is swapped and fades in. */
+const RUNTIME = new Set(["is-building", "pending", "is-entering", "keep", "rows-in", "swap-in", "page-in", "has-ind", "stuck"]);
+const cls = el => [...el.classList].filter(c => !RUNTIME.has(c)).join(" ");
+const shape = n => n.nodeType === 1 ? n.tagName + "." + cls(n) : "#" + n.nodeType;
+function paint(el, html) {
+  if (!state.morphing || !motionOn() || !el.firstElementChild) { el.innerHTML = html; return; }
+  const next = document.createElement(el.tagName); next.innerHTML = html;
+  morphChildren(el, next);
+}
+function morphChildren(a, b) {
+  const x = [...a.childNodes], y = [...b.childNodes];
+  if (x.length !== y.length || x.some((n, i) => shape(n) !== shape(y[i]))) { a.replaceChildren(...y); fadeIn(a); return; }
+  const texts = [];
+  x.forEach((n, i) => {
+    const m = y[i];
+    if (n.nodeType === 3) { if (n.nodeValue !== m.nodeValue) texts.push([n, m.nodeValue]); return; }
+    if (n.nodeType !== 1) return;
+    syncAttrs(n, m);
+    if (n.hasAttribute("data-count")) { countUp(n); return; }
+    morphChildren(n, m);
+  });
+  if (texts.length) swapText(a, texts);
+}
+function syncAttrs(a, b) {
+  const zoom = a.style.zoom, mx = a.style.getPropertyValue("--mx"), my = a.style.getPropertyValue("--my");
+  for (const {name, value} of [...b.attributes]) {
+    if (name === "class") { const want = [value, ...[...a.classList].filter(c => RUNTIME.has(c))].join(" ").trim(); if (a.getAttribute("class") !== want) a.setAttribute("class", want); }
+    else if (a.getAttribute(name) !== value) a.setAttribute(name, value);
+  }
+  for (const {name} of [...a.attributes]) if (!b.hasAttribute(name) && !["class", "style"].includes(name)) a.removeAttribute(name);
+  if (zoom) a.style.zoom = zoom;
+  if (mx) { a.style.setProperty("--mx", mx); a.style.setProperty("--my", my); }
+}
+function swapText(el, pairs) {
+  const set = () => pairs.forEach(([n, v]) => { n.nodeValue = v; });
+  if (!el.animate) { set(); return; }
+  const out = el.animate([{opacity: 1}, {opacity: 0}], {duration: 120, easing: "ease-out", fill: "forwards"});
+  out.finished.then(() => { set(); out.cancel();
+    el.animate([{opacity: 0, transform: "translateY(3px)"}, {opacity: 1, transform: "none"}], {duration: 300, easing: "cubic-bezier(.22,1,.36,1)"}); }, set);
+}
+function fadeIn(el) {
+  if (el.animate) el.animate([{opacity: 0, transform: "translateY(8px)"}, {opacity: 1, transform: "none"}], {duration: 380, easing: "cubic-bezier(.22,1,.36,1)"});
+  build(el);
+}
+
 /* ---------------- State and data ---------------- */
 const state = {data: null, program: "ops", last: {}, entered: false, req: {q: "", region: "", stage: "", type: "", sort: "date", dir: -1, limit: 50}};
 const asOf = () => state.data.meta.report_as_of || state.data.meta.generated_at.slice(0, 10);
@@ -723,6 +804,7 @@ async function load() {
   renderAll();
 }
 function showError(e) {
+  $("#loading").classList.remove("skel"); $("#loading").classList.add("state");
   $("#loading").innerHTML = `<div class="card flat" style="max-width:560px;text-align:left"><p class="overline" style="color:var(--danger)">× Data unavailable</p><h2 class="card-heading" style="margin:6px 0 8px">The dashboard could not load its figures</h2><p class="muted">The data file has not been published yet or could not be reached. If this is a new setup, run the “Refresh dashboard” workflow once in GitHub Actions. (${esc(e.message)})</p></div>`;
   $("#loading").hidden = false;
 }
@@ -754,14 +836,10 @@ async function setProgram(key) {
   $$("[data-tabs] .tab").forEach(t => { const on = t.dataset.program === key; t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1; });
   placeTabs(false);
   const url = new URL(location.href); if (key === "ops") url.searchParams.delete("program"); else url.searchParams.set("program", key); history.replaceState(null, "", url);
-  const presenting = document.body.classList.contains("presenting");
-  if (!presenting && motionOn()) { $("#main").classList.add("swapping"); await sleep(130); }
-  renderContent();
-  $("#main").classList.remove("swapping");
-  if (presenting) { setupSlides(true); return; }
-  const pg = $(".page:not([hidden])");
-  if (pg && motionOn()) { pg.classList.remove("page-in", "swap-in"); void pg.offsetWidth; pg.classList.add("swap-in"); }
-  build(pg);
+  state.morphing = true;
+  try { renderContent(); } finally { state.morphing = false; }
+  setTimeout(fitSegLabels, 760);
+  if (document.body.classList.contains("presenting")) refreshSlides();
 }
 
 /* ---------------- Chart pieces ---------------- */
@@ -795,7 +873,7 @@ function columns(points, opt) {
   const peak = points.reduce((a, p, i) => p.value > points[a].value ? i : a, 0);
   return `<div class="cols${points.length > 8 ? " dense" : ""}" role="list" aria-label="${esc(opt.aria)}"><div class="cols-grid" aria-hidden="true">${ticks.map(t => `<div style="top:${(1 - t / max) * 100}%"><span>${opt.tick(t)}</span></div>`).join("")}</div><div class="cols-base"></div><div class="cols-row">${points.map((p, i) => `
     <div class="col" role="listitem" tabindex="0" style="--i:${i}" data-tt="${tt(...p.tip)}" aria-label="${esc(p.tip.join(", "))}">
-      <div class="col-plot">${(i === peak || i === points.length - 1) && p.value ? `<span class="col-cap">${opt.cap(p.value)}</span>` : ""}<div class="col-bar" style="height:${(p.value / max) * 100}%"></div></div>
+      <div class="col-plot">${(i === peak || i === points.length - 1) && p.value ? `<span class="col-cap${i === peak ? " peak" : ""}">${i === peak ? "Peak · " : ""}${opt.cap(p.value)}</span>` : ""}<div class="col-bar${i === peak ? " peak" : ""}" style="height:${(p.value / max) * 100}%"></div></div>
       <div class="col-x">${esc(p.label)}${p.yr ? `<span class="yr">&nbsp;${esc(p.yr)}</span>` : ""}</div></div>`).join("")}</div></div>`;
 }
 function segbar(parts, total) {
@@ -919,7 +997,7 @@ function renderOverview() {
   s.push(slide("takeaways", no++, "Summary", "Key takeaways", null,
     `<ol class="insights">${insights(a).map(t => `<li class="card">${esc(t)}</li>`).join("")}</ol>
      <div style="margin-top:var(--s6)">${reconNote()}</div>`, ["#/about", "How these figures are checked"]));
-  $("#slides").innerHTML = s.join("");
+  paint($("#slides"), s.join(""));
 }
 function regionFacts(reg, a) {
   const by = k => reg.slice().sort((x, y) => y[k] - x[k])[0];
@@ -1065,8 +1143,8 @@ function openRequest(i) {
 /* ---------------- Regions page ---------------- */
 function renderRegions() {
   const a = agg(rows()), reg = a.regions;
-  if (!reg.length) { $("#regionsBody").innerHTML = empty("No regional data", "Choose another program above."); return; }
-  $("#regionsBody").innerHTML = `
+  if (!reg.length) { paint($("#regionsBody"), empty("No regional data", "Choose another program above.")); return; }
+  paint($("#regionsBody"), `
     <div class="card" style="margin-bottom:var(--s6)"><div class="card-head"><h2 class="card-heading">Requested and funded per region</h2><p>select a region to list its requests</p></div>
       ${bullets(reg.slice().sort((x, y) => y.requested - x.requested).map(r => ({label: regionName(r.region), sub: `${r.requests} requests`, a: r.requested, b: r.funded, open: `#/requests?region=${r.region}`,
         tip: [regionName(r.region), `${peso(r.requested)} requested`, `${peso(r.funded)} funded`]})), {lw: "minmax(130px,200px)"})}</div>
@@ -1075,7 +1153,7 @@ function renderRegions() {
       <tbody>${reg.map(r => `<tr><td><a class="row-btn" style="font-family:var(--f-body)" href="#/requests?region=${r.region}">${esc(regionName(r.region))}</a></td><td class="r">${r.requests}</td><td class="r">${r.projects}</td><td class="r">${peso(r.requested)}</td><td class="r">${peso(r.funded)}</td>
         <td class="r"><div class="mini" style="justify-content:flex-end"><div class="meter"><i style="width:${Math.min(100, r.requested ? 100 * r.funded / r.requested : 0).toFixed(1)}%"></i></div><span>${pct(r.funded, r.requested)}</span></div></td><td class="r">${r.open ? `${r.open} · ${pesoShort(r.openAmt)}` : "—"}</td></tr>`).join("")}</tbody>
       <tfoot><tr><td>Total</td><td class="r">${int(sum(reg, r => r.requests))}</td><td class="r">${int(sum(reg, r => r.projects))}</td><td class="r">${peso(sum(reg, r => r.requested))}</td><td class="r">${peso(sum(reg, r => r.funded))}</td><td class="r">${pct(sum(reg, r => r.funded), sum(reg, r => r.requested))}</td><td class="r">${int(sum(reg, r => r.open))}</td></tr></tfoot>
-    </table></div>`;
+    </table></div>`);
 }
 
 /* ---------------- Fund sources page ---------------- */
@@ -1083,12 +1161,12 @@ function renderFunds() {
   const a = agg(rows()), d = state.data;
   const byProg = ["DbA", "OKB", "Other"].map(p => ({p, a: agg(d.records.filter(r => r.program === p))}));
   const names = [...new Set(d.records.filter(r => r.stage === "Funded").map(r => r.funded_under || "Not stated"))].sort();
-  $("#fundsBody").innerHTML = `
+  paint($("#fundsBody"), `
     ${a.sources.length ? `<div class="grid g2" style="margin-bottom:var(--s6)">${a.sources.map(srcCard).join("")}</div>` : empty("Nothing funded yet in this program", "Choose another program above.")}
     <div class="table-wrap" style="margin-bottom:var(--s4)"><table><caption class="sr-only">Releases by fund source and program</caption>
       <thead><tr><th>Fund source</th>${byProg.map(x => `<th class="r">${x.p}</th>`).join("")}<th class="r">All programs</th></tr></thead>
       <tbody>${names.map(n => { const v = byProg.map(x => (x.a.sources.find(z => z.name === n) || {amount: 0}).amount), t = v.reduce((p, q) => p + q, 0);
-        return `<tr><td>${esc(srcName(n))}</td>${v.map(x => `<td class="r">${x ? peso(x) : "—"}</td>`).join("")}<td class="r"><b>${peso(t)}</b></td></tr>`; }).join("")}</tbody></table></div>`;
+        return `<tr><td>${esc(srcName(n))}</td>${v.map(x => `<td class="r">${x ? peso(x) : "—"}</td>`).join("")}<td class="r"><b>${peso(t)}</b></td></tr>`; }).join("")}</tbody></table></div>`);
 }
 
 /* ---------------- About page ---------------- */
@@ -1096,7 +1174,7 @@ function renderAbout() {
   const d = state.data, m = d.meta, c = d.reconciliation;
   const lbl = {requested: "Amount requested", requests: "Requests (distinct control no.)", released_2025: "Released, MOOE 2025", released_2026: "Released, MOOE 2026", released_count: "Requests funded"};
   const val = (k, v) => k.startsWith("released_2") || k === "requested" ? peso(v) : int(v);
-  $("#aboutBody").innerHTML = `
+  paint($("#aboutBody"), `
     <div class="card"><div class="card-head"><h2 class="card-heading">Freshness</h2></div><dl class="defs">
         <dt>Report date</dt><dd>${esc(fmtDate(m.report_as_of))}${m.reference ? `, Ref. No. ${esc(m.reference)}` : ""} (from the workbook's title line)</dd>
         <dt>Last refreshed</dt><dd>${esc(fmtStamp(m.generated_at))} (Philippine time)</dd>
@@ -1116,7 +1194,7 @@ function renderAbout() {
       <dt>DbA + OKB</dt><dd>Dredging by Administration and Oplan Kontra Baha together. Rows with neither (mostly procurement of new equipment) are under Other.</dd></dl></div>
     <div style="margin-top:var(--s6)"><h2 class="card-heading" style="margin-bottom:var(--s3)">Data notes</h2><div class="notes">${d.notes.length ? d.notes.map(noteHtml).join("") : `<p class="muted">No data issues on the last refresh.</p>`}</div></div>
     <div class="card" style="margin-top:var(--s6)"><div class="card-head"><h2 class="card-heading">What is never published</h2></div>
-      <p class="muted">Subjects, sender names, remarks, SR document numbers, support DPCNs, liquidation reports and task assignments stay in the workbook and are not copied to this page.</p></div>`;
+      <p class="muted">Subjects, sender names, remarks, SR document numbers, support DPCNs, liquidation reports and task assignments stay in the workbook and are not copied to this page.</p></div>`);
 }
 
 /* ---------------- Chrome, routing ---------------- */
@@ -1143,7 +1221,7 @@ function route() {
   if (document.body.classList.contains("presenting")) return;
   window.scrollTo(0, 0);
   const pg = $(`.page[data-page="${page}"]`);
-  pg.classList.remove("page-in", "swap-in"); if (motionOn()) { void pg.offsetWidth; pg.classList.add("page-in"); }
+  pg.classList.remove("page-in", "swap-in"); if (motionOn()) { void pg.offsetWidth; pg.classList.add("page-in"); clearTimeout(pg._pt); pg._pt = setTimeout(() => pg.classList.remove("page-in"), 1000); }
   build(pg);
   if (page === "overview" && !state.entered) { state.entered = true; enterCover(); }
 }
@@ -1174,6 +1252,15 @@ function fitSlides() {
   });
 }
 function unfitSlides() { $$("#slides .slide-in").forEach(inner => inner.style.zoom = ""); }
+/* After the content changed in place during a presentation: re-fit and keep the current slide */
+function refreshSlides() {
+  fitSlides(); fitSegLabels();
+  slideEls = $$("#slides .slide"); current = Math.min(current, slideEls.length - 1); shownSlide = current;
+  observer && observer.disconnect();
+  observer = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { current = slideEls.indexOf(e.target); updateHud(); showSlide(current); } }), {threshold: .5});
+  slideEls.forEach(s => observer.observe(s));
+  slideEls[current].scrollIntoView(); updateHud();
+}
 function setupSlides(keep) {
   fitSlides(); fitSegLabels();
   slideEls = $$("#slides .slide"); shownSlide = -1; if (!keep) current = 0; current = Math.min(current, slideEls.length - 1);
@@ -1296,9 +1383,11 @@ function applyUpdate(fresh) {
   state.data = fresh; state.pending = null;
   renderChrome();
   if (!changed) return;
-  renderTabs(); renderContent();
-  if (document.body.classList.contains("presenting")) setupSlides(true);
-  else build($(".page:not([hidden])"));
+  renderTabs();
+  state.morphing = true;
+  try { renderContent(); } finally { state.morphing = false; }
+  setTimeout(fitSegLabels, 760);
+  if (document.body.classList.contains("presenting")) refreshSlides();
   toast(`Figures updated · report as of ${fmtDate(fresh.meta.report_as_of)}, refreshed ${fmtStamp(fresh.meta.generated_at)}`);
 }
 $("#detail").addEventListener("close", () => { if (state.pending) applyUpdate(state.pending); });
