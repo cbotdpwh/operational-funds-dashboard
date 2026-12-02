@@ -1,0 +1,9 @@
+# Built on GitHub by the workflow; never commit a copy pulled from the sheet
+site/
+data/dashboard.json
+__pycache__/
+*.pyc
+.DS_Store
+# Keys must live in GitHub secrets, never in the repository
+*.key.json
+service-account*.json

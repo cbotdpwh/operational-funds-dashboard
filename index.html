@@ -1,0 +1,1133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Funding Status Dashboard · DPWH</title>
+<meta name="description" content="Executive dashboard of MOOE fund sources, funding requests and documentary readiness from the DPWH Automated Funding Database.">
+<link rel="icon" type="image/png" href="assets/dpwh-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* ===== DPWH Infrastructure Light - design tokens ===== */
+:root{
+  color-scheme: light;
+  --navy-950:#27263c; --navy-900:#243954; --navy-800:#1f3149;
+  --blue-700:#456993; --blue-500:#6c8db8; --blue-100:#e3e7fa; --blue-050:#f0f4fc;
+  --orange-500:#ed3406; --orange-700:#ab2a07; --gold-400:#f8d010;
+  --bg:#f8f9fe; --surface:#ffffff; --text:#1f3149; --muted:#53647b; --border:#d5deeb;
+  --primary:#243954; --primary-hover:#1a2b41; --focus:#456993; --row-hover:#f6f9fe;
+  --success:#176b48; --success-bg:#e8f5ed; --warning:#8a4b00; --warning-bg:#fff3d6;
+  --danger:#b42318; --danger-bg:#fdeceb; --info:#245a86; --info-bg:#eaf3fa;
+  --neutral:#53647b; --neutral-bg:#edf1f6;
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s6:24px; --s8:32px; --s12:48px; --s16:64px;
+  --r-badge:6px; --r-input:8px; --r-card:10px; --r-dialog:14px; --r-pill:999px;
+  --shadow-card:0 3px 12px rgba(31,49,73,.05); --shadow-dialog:0 12px 32px rgba(31,49,73,.18);
+  --topbar:64px; --sidebar:256px; --content-max:1280px;
+  --f-display:"Barlow Condensed","Arial Narrow",Impact,sans-serif;
+  --f-body:Inter,Arial,system-ui,sans-serif;
+  --f-code:"JetBrains Mono",Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--bg);color:var(--text);font:400 15px/1.5 var(--f-body);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2,h3,h4{color:var(--navy-900);margin:0}
+p{margin:0}
+a{color:var(--primary)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
+.sidebar :focus-visible{outline-color:#fff}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip{position:absolute;left:-999px;top:8px;background:var(--surface);padding:8px 12px;border-radius:var(--r-input);z-index:100}
+.skip:focus{left:8px}
+.num{font-variant-numeric:tabular-nums}
+.code{font:500 13px/1.5 var(--f-code)}
+.muted{color:var(--muted)}
+
+/* ===== Type ===== */
+.overline{font:650 12px/1.4 var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.display-hero{font:800 68px/1 var(--f-display);letter-spacing:.015em;text-transform:uppercase;color:var(--navy-900)}
+.display-section{font:700 36px/1.1 var(--f-display);color:var(--navy-900)}
+.page-heading{font:700 28px/1.2 var(--f-body)}
+.card-heading{font:650 18px/1.3 var(--f-body);color:var(--navy-900)}
+.label{font:600 13px/1.4 var(--f-body);color:var(--muted)}
+.rule{display:block;width:64px;height:4px;border-radius:2px;background:var(--orange-500)}
+
+/* ===== Buttons, chips ===== */
+.btn{display:inline-flex;align-items:center;gap:var(--s2);height:40px;padding:0 var(--s4);border-radius:var(--r-input);border:1px solid transparent;font:600 14px/1 var(--f-body);text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn svg{width:18px;height:18px;flex:none}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-hover)}
+.btn-secondary{background:var(--surface);color:var(--primary);border-color:var(--border)}
+.btn-secondary:hover{background:var(--blue-050)}
+.btn-ghost{background:transparent;color:var(--primary)}
+.btn-ghost:hover{background:var(--blue-050)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:var(--r-pill);font:600 12.5px/1.5 var(--f-body);white-space:nowrap}
+.chip-success{color:var(--success);background:var(--success-bg)}
+.chip-warning{color:var(--warning);background:var(--warning-bg)}
+.chip-danger{color:var(--danger);background:var(--danger-bg)}
+.chip-info{color:var(--info);background:var(--info-bg)}
+.chip-neutral{color:var(--neutral);background:var(--neutral-bg)}
+.tag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:var(--r-badge);background:var(--blue-050);color:var(--navy-800);font:600 12px/1.5 var(--f-body)}
+
+/* ===== App shell ===== */
+.topbar{position:sticky;top:0;z-index:30;height:var(--topbar);display:flex;align-items:center;gap:var(--s3);padding:0 var(--s6);background:var(--surface);border-bottom:1px solid var(--border)}
+.topbar::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:linear-gradient(90deg,var(--navy-900) 0 82%,var(--orange-500) 82% 100%)}
+.brand{display:flex;align-items:center;gap:var(--s3);text-decoration:none;min-width:0}
+.brand img{width:40px;height:40px;flex:none}
+.brand-text{display:flex;flex-direction:column;min-width:0}
+.brand-top{font:650 11px/1.3 var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.brand-name{font:700 16px/1.25 var(--f-body);color:var(--navy-900);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:var(--s3)}
+.menu-btn{display:none;width:40px;height:40px;border:1px solid var(--border);background:var(--surface);border-radius:var(--r-input);align-items:center;justify-content:center;cursor:pointer;flex:none}
+.menu-btn svg{width:20px;height:20px}
+.fresh{display:inline-flex;align-items:center;gap:6px;font:500 13px/1.4 var(--f-body);color:var(--muted);white-space:nowrap}
+.fresh .dot{width:8px;height:8px;border-radius:50%;background:var(--success)}
+.fresh.stale{color:var(--warning)}
+.fresh.stale .dot{background:var(--warning)}
+.fresh.sample{color:var(--orange-700)}
+.fresh.sample .dot{background:var(--orange-500)}
+.seg{display:inline-flex;padding:3px;border-radius:var(--r-input);background:var(--blue-050);border:1px solid var(--border)}
+.seg button{border:0;background:transparent;height:32px;padding:0 12px;border-radius:6px;font:600 13px/1 var(--f-body);color:var(--muted);cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--navy-900);box-shadow:0 1px 3px rgba(31,49,73,.12)}
+
+.sidebar{position:fixed;top:var(--topbar);bottom:0;left:0;width:var(--sidebar);background:var(--navy-950);color:#fff;display:flex;flex-direction:column;padding:var(--s6) var(--s3);z-index:25;overflow-y:auto}
+.nav-label{font:650 11px/1.4 var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.6);padding:0 var(--s3) var(--s2)}
+.nav{list-style:none;margin:0 0 var(--s6);padding:0;display:flex;flex-direction:column;gap:2px}
+.nav a{position:relative;display:flex;align-items:center;gap:var(--s3);min-height:44px;padding:0 var(--s3);border-radius:var(--r-input);color:rgba(255,255,255,.82);text-decoration:none;font:500 14.5px/1.3 var(--f-body)}
+.nav a svg{width:20px;height:20px;flex:none;opacity:.85}
+.nav a:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav a[aria-current="page"]{background:rgba(255,255,255,.1);color:#fff;font-weight:600}
+.nav a[aria-current="page"]::before{content:"";position:absolute;left:-12px;top:8px;bottom:8px;width:4px;border-radius:0 3px 3px 0;background:var(--orange-500)}
+.side-foot{margin-top:auto;padding:var(--s4) var(--s3) 0;border-top:1px solid rgba(255,255,255,.12);font-size:12.5px;line-height:1.5;color:rgba(255,255,255,.7)}
+.side-foot strong{display:block;color:#fff;font-weight:600;margin-bottom:2px}
+.side-mobile{display:none}
+
+main{margin-left:var(--sidebar);padding:var(--s8);min-height:calc(100vh - var(--topbar))}
+.page{max-width:var(--content-max);margin:0 auto}
+.page[hidden]{display:none}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--s4);flex-wrap:wrap;margin-bottom:var(--s8)}
+.page-head p{color:var(--muted);margin-top:var(--s2);max-width:70ch}
+.scrim{display:none}
+
+/* ===== Sample banner ===== */
+.sample-banner{max-width:var(--content-max);margin:0 auto var(--s6);display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap;padding:var(--s3) var(--s4);border-radius:var(--r-card);background:repeating-linear-gradient(135deg,var(--warning-bg) 0 14px,#fff8e6 14px 28px);border:1px solid #f1d9a6;color:var(--warning);font-weight:600;font-size:14px}
+.sample-banner[hidden]{display:none}
+.sample-banner .glyph{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--warning);color:#fff;font-size:13px;flex:none}
+.sample-banner span.txt{flex:1;min-width:200px}
+.sample-tag{display:none}
+
+/* ===== Cards ===== */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-card);box-shadow:var(--shadow-card);padding:var(--s6)}
+.card-head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s3);margin-bottom:var(--s4);flex-wrap:wrap}
+.card-head p{color:var(--muted);font-size:13.5px}
+.grid{display:grid;gap:var(--s6)}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+
+/* ===== Slides (executive summary) ===== */
+.slide{position:relative;padding:var(--s12) 0;border-top:1px solid var(--border)}
+.slide:first-child{border-top:0;padding-top:0}
+.slide-head{margin-bottom:var(--s6);max-width:880px}
+.slide-head .overline{display:flex;align-items:center;gap:var(--s2);margin-bottom:var(--s2)}
+.slide-no{display:inline-grid;place-items:center;min-width:28px;height:22px;padding:0 6px;border-radius:var(--r-badge);background:var(--navy-900);color:#fff;font:700 12px/1 var(--f-body);letter-spacing:0}
+.slide-sub{color:var(--muted);margin-top:var(--s2);font-size:16px;max-width:72ch}
+.slide-foot{margin-top:var(--s6);display:flex;justify-content:flex-end}
+.more{display:inline-flex;align-items:center;gap:6px;font:600 14px/1.4 var(--f-body);color:var(--blue-700);text-decoration:none;padding:6px 2px}
+.more:hover{text-decoration:underline}
+.more svg{width:16px;height:16px}
+
+.cover{position:relative;overflow:hidden;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-dialog);box-shadow:var(--shadow-card);padding:var(--s12) var(--s12) var(--s12);min-height:440px;display:flex;flex-direction:column;justify-content:center}
+.cover-inner{position:relative;z-index:1;max-width:720px}
+.cover-seal{width:120px;height:120px;display:block;margin-bottom:var(--s6)}
+.cover .overline{margin-bottom:var(--s3);color:var(--navy-800)}
+.cover .display-hero{margin-bottom:var(--s4)}
+.cover .rule{margin-bottom:var(--s4)}
+.cover .lead{font-size:18px;line-height:1.55;color:var(--muted);max-width:60ch;margin-bottom:var(--s6)}
+.cover-meta{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s6);margin-bottom:var(--s6);font-size:14px;color:var(--navy-800)}
+.cover-meta span{display:inline-flex;align-items:center;gap:6px}
+.cover-meta svg{width:16px;height:16px;color:var(--blue-700)}
+.cover-actions{display:flex;gap:var(--s3);flex-wrap:wrap}
+.cover-motif{position:absolute;right:-40px;top:0;height:100%;width:58%;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 35%);mask-image:linear-gradient(90deg,transparent 0,#000 35%)}
+.cover-dots{position:absolute;right:0;top:0;width:260px;height:200px;background-image:radial-gradient(var(--navy-900) 1.4px,transparent 1.6px);background-size:12px 12px;opacity:.05;-webkit-mask-image:linear-gradient(225deg,#000 20%,transparent 75%);mask-image:linear-gradient(225deg,#000 20%,transparent 75%)}
+
+/* KPI */
+.glance{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,2fr);gap:var(--s6)}
+.hero-card{display:flex;flex-direction:column;justify-content:space-between;gap:var(--s4);border-top:4px solid var(--navy-900)}
+.hero-fig{font:700 56px/1.05 var(--f-body);color:var(--navy-900);letter-spacing:-.01em}
+.hero-full{font:500 14px/1.4 var(--f-body);color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s4)}
+.kpi{padding:var(--s4) var(--s6)}
+.kpi .label{margin-bottom:var(--s1);display:flex;align-items:center;gap:6px}
+.kpi .label svg{width:16px;height:16px;color:var(--blue-700)}
+.kpi-value{font:700 30px/1.15 var(--f-body);color:var(--navy-900)}
+.kpi-sub{font-size:13px;color:var(--muted);margin-top:2px}
+
+/* Segmented bar */
+.segbar{display:flex;gap:2px;height:28px;margin:var(--s2) 0 var(--s3)}
+.segbar .part{position:relative;height:100%;border-radius:4px;display:flex;align-items:center;padding:0 8px;font:600 12.5px/1 var(--f-body);white-space:nowrap;min-width:3px;cursor:default}
+.segbar .part span{pointer-events:none}
+.legend{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s6);font-size:13.5px;color:var(--text)}
+.legend .key{display:inline-flex;align-items:center;gap:8px}
+.legend .sw{width:12px;height:12px;border-radius:3px;flex:none}
+.legend .amt{color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* Horizontal bars */
+.hbars{display:flex;flex-direction:column;gap:6px}
+.hbar{display:grid;grid-template-columns:var(--lw,minmax(150px,280px)) minmax(0,1fr);align-items:center;gap:var(--s4);padding:6px 8px;margin:0 -8px;border-radius:var(--r-input);cursor:default}
+.hbar:hover,.hbar:focus-visible{background:var(--blue-050)}
+.hbar-label{font-size:14px;line-height:1.35;color:var(--text);min-width:0}
+.hbar-label .chip{font-size:12px}
+.hbar-track{display:flex;align-items:center;gap:var(--s2);min-width:0;border-left:1px solid var(--border);height:24px}
+.hbar-fill{flex:none;height:16px;border-radius:0 4px 4px 0;width:calc((100% - var(--rs,120px)) * var(--p));min-width:2px;background:var(--navy-900)}
+.hbar-val{font:600 13.5px/1.2 var(--f-body);color:var(--navy-800);white-space:nowrap;font-variant-numeric:tabular-nums}
+.hbar-val small{font-weight:500;color:var(--muted);font-size:12.5px}
+
+/* Columns */
+.cols{position:relative;height:240px;margin:var(--s4) 0 0 56px}
+.cols-grid{position:absolute;inset:0 0 28px 0}
+.cols-grid div{position:absolute;left:0;right:0;border-top:1px solid #e6ebf3}
+.cols-grid span{position:absolute;right:calc(100% + 8px);transform:translateY(-50%);font:500 12px/1 var(--f-body);color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.cols-row{position:absolute;inset:0 0 0 0;display:flex;align-items:stretch}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0;cursor:default;border-radius:6px}
+.col:hover,.col:focus-visible{background:var(--blue-050)}
+.col-plot{flex:1;width:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative}
+.col-bar{width:min(24px,60%);background:var(--navy-900);border-radius:4px 4px 0 0;min-height:2px}
+.col-cap{font:600 12px/1 var(--f-body);color:var(--navy-800);margin-bottom:6px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.col-x{height:28px;display:flex;align-items:center;font:500 12px/1 var(--f-body);color:var(--muted);white-space:nowrap}
+.cols-base{position:absolute;left:0;right:0;bottom:28px;border-top:1px solid #c5d0e0}
+
+/* Fund source cards */
+.fs-name{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);margin-bottom:var(--s4)}
+.fs-amt{font:700 34px/1.1 var(--f-body);color:var(--navy-900)}
+.meter{height:8px;border-radius:999px;background:var(--blue-100);overflow:hidden;margin:var(--s3) 0 var(--s2)}
+.meter i{display:block;height:100%;border-radius:999px;background:var(--navy-900)}
+.fs-note{margin-top:var(--s4);padding-top:var(--s4);border-top:1px solid var(--border);font-size:13.5px;color:var(--muted);display:flex;gap:8px}
+.fs-note b{color:var(--warning)}
+
+/* Empty / notes */
+.empty{display:grid;grid-template-columns:auto 1fr;gap:var(--s6);align-items:center;padding:var(--s8)}
+.empty svg{width:120px;height:120px}
+.empty h3{font:650 20px/1.3 var(--f-body);margin-bottom:var(--s2)}
+.empty p{color:var(--muted);max-width:62ch}
+.empty ul{margin:var(--s3) 0 var(--s4);padding-left:20px;color:var(--text)}
+.empty li{margin:2px 0}
+.insights{counter-reset:ins;list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--s3)}
+.insights li{counter-increment:ins;display:grid;grid-template-columns:40px 1fr;gap:var(--s4);align-items:start;padding:var(--s4) var(--s6);background:var(--surface);border:1px solid var(--border);border-radius:var(--r-card);font-size:17px;line-height:1.5;color:var(--navy-800)}
+.insights li::before{content:counter(ins,decimal-leading-zero);font:700 22px/1.3 var(--f-display);color:var(--orange-700)}
+.notes{display:flex;flex-direction:column;gap:var(--s3)}
+.note{display:grid;grid-template-columns:auto 1fr;gap:var(--s3);padding:var(--s3) var(--s4);border-radius:var(--r-input);border:1px solid var(--border);background:var(--surface)}
+.note .g{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font:700 12px/1 var(--f-body);margin-top:1px}
+.note.warning .g{background:var(--warning-bg);color:var(--warning)}
+.note.info .g{background:var(--info-bg);color:var(--info)}
+.note.danger .g{background:var(--danger-bg);color:var(--danger)}
+.note b{display:block;color:var(--navy-900);font-weight:600;font-size:14.5px}
+.note p{font-size:13.5px;color:var(--muted)}
+
+/* Readiness */
+.ready-fig{font:700 56px/1.05 var(--f-body);color:var(--navy-900)}
+
+/* ===== Tables ===== */
+.toolbar{display:flex;flex-wrap:wrap;gap:var(--s3);align-items:flex-end;margin-bottom:var(--s4)}
+.field{display:flex;flex-direction:column;gap:6px;min-width:180px}
+.field.grow{flex:1;min-width:220px}
+.field label{font:600 13px/1.4 var(--f-body);color:var(--navy-800)}
+.input,.select{height:40px;border:1px solid var(--border);border-radius:var(--r-input);background:var(--surface);padding:0 var(--s3);font:400 14px/1 var(--f-body);color:var(--text);width:100%}
+.select{padding-right:32px;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23456993' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+.input:focus,.select:focus{outline:2px solid var(--focus);outline-offset:1px}
+.summary-line{font-size:14px;color:var(--muted);margin-bottom:var(--s3)}
+.summary-line strong{color:var(--navy-900)}
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--r-card);background:var(--surface);box-shadow:var(--shadow-card)}
+table{width:100%;border-collapse:collapse;font:400 14px/1.5 var(--f-body)}
+th{background:var(--blue-050);color:var(--navy-900);font:600 13px/1.4 var(--f-body);text-align:left;padding:var(--s3) var(--s4);border-bottom:1px solid var(--border);white-space:nowrap;position:sticky;top:0}
+td{padding:var(--s3) var(--s4);border-bottom:1px solid var(--border);vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--row-hover)}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+tfoot td{font-weight:700;background:var(--blue-050);border-top:1px solid var(--border);border-bottom:0}
+th button.sort{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+th button.sort:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:3px}
+th button.sort .arr{color:var(--blue-700);font-size:11px}
+.row-btn{all:unset;cursor:pointer;color:var(--primary);font:500 13px/1.5 var(--f-code);text-decoration:underline;text-decoration-color:var(--border);text-underline-offset:3px}
+.row-btn:hover{text-decoration-color:var(--primary)}
+.row-btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:3px}
+.mini{display:flex;align-items:center;gap:8px;min-width:120px}
+.mini .meter{flex:1;margin:0;height:6px}
+.mini span{font:500 12.5px/1 var(--f-body);color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.load-more{display:flex;justify-content:center;padding:var(--s4)}
+.scroll-y{max-height:520px;overflow:auto}
+
+/* Requirements */
+.req-card ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column}
+.req-card li{display:grid;grid-template-columns:28px 1fr auto;gap:var(--s3);align-items:start;padding:10px 0;border-top:1px solid var(--border);font-size:14px}
+.req-card li:first-child{border-top:0}
+.req-card .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:var(--r-badge);background:var(--blue-050);color:var(--navy-900);font:700 12px/1 var(--f-body)}
+.req-card .stat{font:500 12.5px/1.4 var(--f-body);color:var(--muted);white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.req-card .chips{display:flex;gap:var(--s2);flex-wrap:wrap}
+
+/* Catalog */
+.catalog{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 var(--s6);margin:0;padding:0;list-style:none}
+.catalog li{display:flex;gap:var(--s3);padding:8px 0;border-bottom:1px solid var(--border);font-size:14px}
+.catalog li .code{color:var(--muted);min-width:28px}
+
+/* Definitions */
+.defs{display:grid;grid-template-columns:minmax(160px,220px) 1fr;gap:0;margin:0}
+.defs dt,.defs dd{padding:10px 0;border-top:1px solid var(--border);margin:0;font-size:14px}
+.defs dt{font-weight:600;color:var(--navy-900);padding-right:var(--s4)}
+.defs dd{color:var(--text)}
+.defs dt:first-of-type,.defs dt:first-of-type + dd{border-top:0}
+
+/* ===== Dialog ===== */
+dialog{border:0;padding:0;border-radius:var(--r-dialog);box-shadow:var(--shadow-dialog);width:min(720px,calc(100vw - 32px));max-height:calc(100vh - 48px);color:var(--text)}
+dialog::backdrop{background:rgba(39,38,60,.45)}
+.dlg-head{position:sticky;top:0;background:var(--surface);display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s4);padding:var(--s6) var(--s6) var(--s4);border-bottom:1px solid var(--border);z-index:1}
+.dlg-head h2{font:500 20px/1.3 var(--f-code);color:var(--navy-900);margin:4px 0 8px}
+.dlg-body{padding:var(--s6)}
+.dlg-body h3{font:650 16px/1.3 var(--f-body);margin:var(--s6) 0 var(--s3)}
+.dlg-body h3:first-child{margin-top:0}
+.icon-btn{all:unset;cursor:pointer;width:40px;height:40px;display:grid;place-items:center;border-radius:var(--r-input);color:var(--navy-900)}
+.icon-btn:hover{background:var(--blue-050)}
+.icon-btn:focus-visible{outline:2px solid var(--focus)}
+.icon-btn svg{width:20px;height:20px}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s4) var(--s6);margin:0}
+.facts div{min-width:0}
+.facts dt{font:600 12.5px/1.4 var(--f-body);color:var(--muted)}
+.facts dd{margin:2px 0 0;font-size:15px;color:var(--navy-900);font-weight:500}
+.timeline{list-style:none;margin:0;padding:0 0 0 18px;border-left:2px solid var(--blue-100)}
+.timeline li{position:relative;padding:0 0 var(--s4) var(--s3);font-size:14px}
+.timeline li::before{content:"";position:absolute;left:-25px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--blue-700);border:2px solid var(--surface)}
+.timeline li:last-child::before{background:var(--orange-500)}
+.timeline time{display:block;font:600 12.5px/1.4 var(--f-body);color:var(--muted)}
+.checks{list-style:none;margin:0;padding:0}
+.checks li{display:grid;grid-template-columns:24px 1fr;gap:var(--s2);padding:8px 0;border-top:1px solid var(--border);font-size:14px}
+.checks li:first-child{border-top:0}
+.checks .ok{color:var(--success);font-weight:700}
+.checks .no{color:var(--danger);font-weight:700}
+.checks .na{color:var(--neutral)}
+
+/* ===== Tooltip ===== */
+#tip{position:fixed;z-index:60;pointer-events:none;background:var(--navy-950);color:#fff;border-radius:var(--r-input);padding:10px 12px;font:400 13px/1.45 var(--f-body);max-width:300px;box-shadow:var(--shadow-dialog);opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s}
+#tip.on{opacity:1;transform:none}
+#tip b{display:block;font-weight:600;margin-bottom:2px}
+#tip div{color:rgba(255,255,255,.85);font-variant-numeric:tabular-nums}
+
+/* ===== Loading / error ===== */
+.state[hidden]{display:none}
+.state{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:var(--s3);padding:var(--s16) var(--s6);color:var(--muted)}
+.spinner{width:32px;height:32px;border:3px solid var(--blue-100);border-top-color:var(--navy-900);border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ===== Presentation mode ===== */
+.hud{display:none}
+body.presenting{overflow:auto}
+body.presenting .topbar,body.presenting .sidebar,body.presenting .sample-banner,body.presenting .slide-foot,body.presenting .page:not([data-page="overview"]){display:none!important}
+body.presenting main{margin:0;padding:0}
+html.presenting{scroll-snap-type:y mandatory}
+body.presenting .page[data-page="overview"]{max-width:none;display:block!important}
+body.presenting .slide{min-height:100vh;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:center;padding:56px max(72px,calc((100vw - 1240px)/2)) 96px;border-top:0}
+body.presenting .slide-head{max-width:1000px}
+body.presenting .display-section{font-size:48px}
+body.presenting .slide-sub{font-size:18px}
+body.presenting .cover{min-height:min(640px,78vh);padding:var(--s12) var(--s16)}
+body.presenting .hbar-label{font-size:16px}
+body.presenting .hbar{padding:9px 8px}
+body.presenting .hbar-fill{height:20px}
+body.presenting .hbar-val{font-size:15px}
+body.presenting .kpi-value{font-size:34px}
+body.presenting .cols{height:300px}
+body.presenting .cover-seal{width:150px;height:150px}
+body.presenting .display-hero{font-size:84px}
+body.presenting .cover-actions{display:none}
+body.presenting.is-sample .sample-tag{display:inline-flex;position:absolute;top:24px;right:32px;padding:6px 12px;border-radius:var(--r-badge);background:var(--warning-bg);color:var(--warning);font:700 12px/1 var(--f-body);letter-spacing:.06em;text-transform:uppercase;border:1px solid #f1d9a6}
+body.presenting .hud{display:flex;position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:70;align-items:center;gap:4px;padding:6px;border-radius:var(--r-pill);background:var(--navy-950);box-shadow:var(--shadow-dialog);color:#fff}
+.hud button{all:unset;cursor:pointer;height:36px;min-width:36px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:999px;font:600 13px/1 var(--f-body)}
+.hud button:hover{background:rgba(255,255,255,.12)}
+.hud button:focus-visible{outline:2px solid #fff}
+.hud svg{width:18px;height:18px}
+.hud .count{font:600 13px/1 var(--f-body);padding:0 8px;font-variant-numeric:tabular-nums;color:rgba(255,255,255,.85)}
+.hud .sep{width:1px;height:20px;background:rgba(255,255,255,.2);margin:0 4px}
+.progress{display:none}
+body.presenting .progress{display:block;position:fixed;left:0;top:0;height:4px;background:var(--orange-500);z-index:70;transition:width .2s}
+
+/* ===== Responsive ===== */
+@media (max-width:1180px){
+  .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .glance{grid-template-columns:1fr}
+  .catalog{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:1024px){
+  .menu-btn{display:inline-flex}
+  .sidebar{transform:translateX(-100%);transition:transform .2s;box-shadow:var(--shadow-dialog);width:min(300px,86vw)}
+  body.nav-open .sidebar{transform:none}
+  body.nav-open .scrim{display:block;position:fixed;inset:var(--topbar) 0 0 0;background:rgba(39,38,60,.4);z-index:24}
+  main{margin-left:0;padding:var(--s6)}
+  .topbar{padding:0 var(--s4)}
+  .g3{grid-template-columns:1fr}
+}
+@media (max-width:760px){
+  .topbar-right .seg,.topbar-right .present-top{display:none}
+  .side-mobile{display:block;padding:0 var(--s3) var(--s6)}
+  .side-mobile .seg{display:flex;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.15)}
+  .side-mobile .seg button{flex:1;color:rgba(255,255,255,.75)}
+  .side-mobile .seg button[aria-pressed="true"]{background:#fff;color:var(--navy-900)}
+}
+@media (max-width:640px){
+  main{padding:var(--s4)}
+  .g2,.g4,.facts{grid-template-columns:1fr}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3)}
+  .kpi{padding:var(--s3)}
+  .kpi-value{font-size:22px}
+  .kpi-sub{font-size:12px}
+  .col-x .yr{display:none}
+  .cols.dense .col:nth-child(even) .col-x{visibility:hidden}
+  .fresh .txt-long{display:none}
+  .brand-top{display:none}
+  .display-hero{font-size:44px}
+  .display-section{font-size:30px}
+  .cover{padding:var(--s6) var(--s4);min-height:0}
+  .cover-motif{opacity:.5;width:90%}
+  .cover-seal{width:88px;height:88px}
+  .hero-fig,.ready-fig{font-size:44px}
+  .slide{padding:var(--s8) 0}
+  .hbar{grid-template-columns:1fr;gap:4px}
+  .empty{grid-template-columns:1fr;padding:var(--s6)}
+  .empty svg{width:88px;height:88px}
+  .insights li{grid-template-columns:32px 1fr;padding:var(--s3) var(--s4);font-size:15.5px}
+  .card{padding:var(--s4)}
+  .catalog{grid-template-columns:1fr}
+  .defs{grid-template-columns:1fr}
+  .defs dt{padding-bottom:0}
+  .defs dd{border-top:0;padding-top:2px}
+  .cols{margin-left:48px;height:200px}
+  .col-x{font-size:11px}
+  .field{min-width:100%}
+  .hide-sm{display:none}
+}
+
+/* ===== Print ===== */
+@media print{
+  .topbar,.sidebar,.hud,.progress,.slide-foot,.cover-actions,.sample-banner button{display:none!important}
+  main{margin:0;padding:0}
+  .page:not([data-page="overview"]){display:none!important}
+  .slide{break-after:page;border:0}
+  .card,.cover{box-shadow:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+  </button>
+  <a class="brand" href="#/overview" aria-label="Funding Status Dashboard, home">
+    <img src="assets/dpwh-logo.png" alt="" width="40" height="40">
+    <span class="brand-text"><span class="brand-top">Department of Public Works and Highways</span><span class="brand-name">Funding Status Dashboard</span></span>
+  </a>
+  <div class="topbar-right">
+    <span class="fresh" id="fresh" role="status"><span class="dot" aria-hidden="true"></span><span class="fresh-txt">Loading…</span></span>
+    <div class="seg" role="group" aria-label="Data shown">
+      <button type="button" data-mode="live" aria-pressed="true">Live data</button>
+      <button type="button" data-mode="sample" aria-pressed="false">Sample preview</button>
+    </div>
+    <button type="button" class="btn btn-primary present-top" data-action="present">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4M8 20h8M10 8.5v4l3.5-2z"/></svg>
+      Present
+    </button>
+  </div>
+</header>
+
+<nav class="sidebar" id="sidebar" aria-label="Main">
+  <div class="side-mobile">
+    <p class="nav-label">Data shown</p>
+    <div class="seg" role="group" aria-label="Data shown">
+      <button type="button" data-mode="live" aria-pressed="true">Live data</button>
+      <button type="button" data-mode="sample" aria-pressed="false">Sample preview</button>
+    </div>
+  </div>
+  <p class="nav-label">Executive view</p>
+  <ul class="nav">
+    <li><a href="#/overview" data-nav="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4M8 20h8M7 12l3-3 2 2 4-4"/></svg>Executive summary</a></li>
+  </ul>
+  <p class="nav-label">Details</p>
+  <ul class="nav">
+    <li><a href="#/funds" data-nav="funds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H18v4"/><rect x="3" y="7.5" width="18" height="12" rx="2"/><path d="M16 13.5h2"/></svg>Fund sources</a></li>
+    <li><a href="#/requests" data-nav="requests"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Funding requests</a></li>
+    <li><a href="#/requirements" data-nav="requirements"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 12l2 2 4-4M9 17h6"/></svg>Requirements</a></li>
+    <li><a href="#/coverage" data-nav="coverage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Offices &amp; coverage</a></li>
+    <li><a href="#/about" data-nav="about"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="7" ry="2.5"/><path d="M5 5.5v13c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-13M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/></svg>About the data</a></li>
+  </ul>
+  <div class="side-foot">
+    <strong>Source</strong>
+    Automated Funding Database (Google Sheets)
+    <div id="sideSchedule" style="margin-top:8px"></div>
+  </div>
+</nav>
+<div class="scrim" id="scrim"></div>
+
+<main id="main" tabindex="-1">
+  <div class="sample-banner" id="sampleBanner" hidden role="note">
+    <span class="glyph" aria-hidden="true">!</span>
+    <span class="txt">Sample preview: illustrative SAMPLE-#### records, not figures from the database. Switch back to live data before presenting.</span>
+    <button type="button" class="btn btn-secondary" data-mode="live">Back to live data</button>
+  </div>
+
+  <div id="loading" class="state"><div class="spinner" aria-hidden="true"></div><p>Loading the latest figures…</p></div>
+
+  <section class="page" data-page="overview" hidden aria-label="Executive summary"><div id="slides"></div></section>
+
+  <section class="page" data-page="funds" hidden>
+    <div class="page-head"><div><p class="overline">Details</p><h1 class="page-heading">Fund sources</h1><p>Allotment for each MOOE fund source and how much of the combined allotment has been drawn.</p></div></div>
+    <div id="fundsBody"></div>
+  </section>
+
+  <section class="page" data-page="requests" hidden>
+    <div class="page-head"><div><p class="overline">Details</p><h1 class="page-heading">Funding requests</h1><p>Every request in the database with its latest status and documentary completeness. Select a fund ID to see its full history.</p></div></div>
+    <div id="requestsBody"></div>
+  </section>
+
+  <section class="page" data-page="requirements" hidden>
+    <div class="page-head"><div><p class="overline">Details</p><h1 class="page-heading">Documentary requirements</h1><p>The checklist each fund purpose must complete before funding, and how often each document is on file.</p></div></div>
+    <div id="requirementsBody"></div>
+  </section>
+
+  <section class="page" data-page="coverage" hidden>
+    <div class="page-head"><div><p class="overline">Details</p><h1 class="page-heading">Offices &amp; coverage</h1><p>Implementing offices, locations and catalog items the database can tag requests to.</p></div></div>
+    <div id="coverageBody"></div>
+  </section>
+
+  <section class="page" data-page="about" hidden>
+    <div class="page-head"><div><p class="overline">Details</p><h1 class="page-heading">About the data</h1><p>Where each figure comes from, how it is calculated and how often it refreshes.</p></div></div>
+    <div id="aboutBody"></div>
+  </section>
+</main>
+
+<div class="hud" id="hud" role="toolbar" aria-label="Presentation controls">
+  <button type="button" data-hud="prev" aria-label="Previous slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg></button>
+  <span class="count" id="hudCount">1 / 1</span>
+  <button type="button" data-hud="next" aria-label="Next slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+  <span class="sep" aria-hidden="true"></span>
+  <button type="button" data-hud="exit">Exit <span style="opacity:.6;font-weight:500">Esc</span></button>
+</div>
+
+<dialog id="detail" aria-labelledby="dlgTitle"></dialog>
+<div id="tip" role="tooltip" aria-hidden="true"></div>
+
+<script>
+"use strict";
+/* ------------------------------------------------------------------ *
+ * Funding Status Dashboard
+ * Reads data/dashboard.json (built from the Google Sheet by GitHub
+ * Actions) or data/sample.json (Sample preview) and draws every view.
+ * ------------------------------------------------------------------ */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const tt = (...lines) => esc(JSON.stringify(lines));
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const peso = n => "₱" + (Number(n) || 0).toLocaleString("en-PH", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+function pesoShort(n) {
+  n = Number(n) || 0; const a = Math.abs(n);
+  if (a >= 1e9) return "₱" + (n / 1e9).toFixed(2) + "B";
+  if (a >= 1e6) return "₱" + (n / 1e6).toFixed(1) + "M";
+  if (a >= 1e3) return "₱" + Math.round(n / 1e3) + "K";
+  return "₱" + Math.round(n);
+}
+const int = n => (Number(n) || 0).toLocaleString("en-PH");
+const pct = (a, b, d = 0) => b ? (100 * a / b).toFixed(d) + "%" : "0%";
+const fmtDate = iso => { if (!iso) return "—"; const [y, m, d] = iso.slice(0, 10).split("-"); return `${d} ${MON[+m - 1]} ${y}`; };
+const fmtMonth = k => { const [y, m] = k.split("-"); return `${MON[+m - 1]} ${y}`; };
+function fmtStamp(iso) {
+  const d = new Date(iso); if (isNaN(d)) return iso;
+  const p = new Intl.DateTimeFormat("en-GB", {timeZone: "Asia/Manila", day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false}).formatToParts(d);
+  const g = t => (p.find(x => x.type === t) || {}).value;
+  return `${g("day")} ${g("month")} ${g("year")}, ${g("hour")}:${g("minute")}`;
+}
+const GLYPH = {success: "✓", warning: "!", danger: "×", info: "●", neutral: "●"};
+const chip = (label, tone = "neutral") => `<span class="chip chip-${tone}"><span aria-hidden="true">${GLYPH[tone] || "●"}</span>${esc(label)}</span>`;
+const TONE_COLOR = {success: "#176b48", warning: "#8a4b00", danger: "#b42318", info: "#245a86", neutral: "#53647b"};
+const ICON = {
+  arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  db: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="5.5" rx="7" ry="2.5"/><path d="M5 5.5v13c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-13"/></svg>',
+  wallet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M16 13.5h2M3 9.5 15.5 4l1.5 3"/></svg>',
+  inbox: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>',
+  scale: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M7 21h10M5 7h14M5 7l-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z"/></svg>',
+  x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',
+  play: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4M8 20h8M10 8.5v4l3.5-2z"/></svg>',
+};
+const TRAY = '<svg viewBox="0 0 120 120" fill="none" aria-hidden="true"><rect x="8" y="8" width="104" height="104" rx="22" fill="#f0f4fc"/><path d="M30 66h18l5 9h14l5-9h18v20a4 4 0 0 1-4 4H34a4 4 0 0 1-4-4z" stroke="#243954" stroke-width="3" stroke-linejoin="round"/><path d="M30 66l9-24h42l9 24" stroke="#243954" stroke-width="3" stroke-linejoin="round"/><path d="M48 50h24M51 58h18" stroke="#6c8db8" stroke-width="3" stroke-linecap="round"/><circle cx="88" cy="32" r="6" fill="#ed3406"/></svg>';
+
+const state = {mode: "live", data: null, cache: {}, req: {q: "", purpose: "", status: "", sort: "received", dir: -1, limit: 50}};
+
+/* ---------------- Data loading ---------------- */
+async function load(mode) {
+  if (!state.cache[mode]) {
+    const file = mode === "sample" ? "data/sample.json" : "data/dashboard.json";
+    const res = await fetch(file + "?t=" + Date.now(), {cache: "no-store"});
+    if (!res.ok) throw new Error(`${file} returned ${res.status}`);
+    state.cache[mode] = await res.json();
+  }
+  state.mode = mode; state.data = state.cache[mode];
+  state.req = {q: "", purpose: "", status: "", sort: "received", dir: -1, limit: 50};
+  renderAll();
+}
+async function setMode(mode) {
+  try { await load(mode); }
+  catch (e) { showError(e); return; }
+  const url = new URL(location.href);
+  if (mode === "sample") url.searchParams.set("sample", "1"); else url.searchParams.delete("sample");
+  history.replaceState(null, "", url);
+}
+function showError(e) {
+  $("#loading").innerHTML = `<div class="card" style="max-width:560px;text-align:left"><p class="overline" style="color:var(--danger)">× Data unavailable</p><h2 class="card-heading" style="margin:6px 0 8px">The dashboard could not load its figures</h2><p class="muted">The data file has not been published yet or could not be reached. If this is a new setup, run the “Refresh dashboard” workflow once in GitHub Actions. (${esc(e.message)})</p></div>`;
+  $("#loading").hidden = false;
+}
+
+/* ---------------- Chrome ---------------- */
+function renderChrome() {
+  const d = state.data, m = d.meta, sample = state.mode === "sample";
+  $$("[data-mode]").forEach(b => b.matches(".seg button") && b.setAttribute("aria-pressed", String(b.dataset.mode === state.mode)));
+  $("#sampleBanner").hidden = !sample;
+  document.body.classList.toggle("is-sample", sample);
+  const fresh = $("#fresh"), txt = $(".fresh-txt", fresh);
+  fresh.classList.remove("stale", "sample");
+  if (sample) { fresh.classList.add("sample"); txt.innerHTML = `Sample data <span class="txt-long">· not live</span>`; }
+  else {
+    const age = (Date.now() - new Date(m.generated_at)) / 36e5;
+    const stale = age > (m.stale_after_hours || 30);
+    if (stale) fresh.classList.add("stale");
+    txt.innerHTML = `${stale ? "Data may be out of date · " : ""}<span class="txt-long">Updated </span>${esc(fmtStamp(m.generated_at))}`;
+  }
+  $("#sideSchedule").textContent = "Refresh: " + (m.refresh_schedule || "scheduled");
+}
+
+/* ---------------- Chart helpers ---------------- */
+function hbars(rows, opt = {}) {
+  const max = opt.max || Math.max(0, ...rows.map(r => r.value)) || 1;
+  const vars = `${opt.lw ? `--lw:${opt.lw};` : ""}${opt.rs ? `--rs:${opt.rs};` : ""}`;
+  return `<div class="hbars" role="list" style="${vars}">${rows.map(r => `
+    <div class="hbar" role="listitem" tabindex="0" data-tt="${tt(...r.tip)}" aria-label="${esc(r.aria || r.tip.join(", "))}">
+      <div class="hbar-label">${r.labelHtml || esc(r.label)}</div>
+      <div class="hbar-track"><div class="hbar-fill" style="--p:${Math.max(r.value / max, 0).toFixed(4)};background:${r.color || "var(--navy-900)"}"></div><span class="hbar-val">${r.display}</span></div>
+    </div>`).join("")}</div>`;
+}
+function niceMax(v) {
+  if (v <= 0) return 1;
+  const p = Math.pow(10, Math.floor(Math.log10(v))), f = v / p;
+  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p;
+}
+function columns(points, opt) {
+  const max = niceMax(Math.max(0, ...points.map(p => p.value)));
+  const ticks = [0, .25, .5, .75, 1].map(f => f * max);
+  const peak = points.reduce((a, p, i) => p.value > points[a].value ? i : a, 0);
+  const grid = ticks.map(t => `<div style="top:${(1 - t / max) * 100}%"><span>${opt.tick(t)}</span></div>`).join("");
+  const cols = points.map((p, i) => `
+    <div class="col" tabindex="0" data-tt="${tt(...p.tip)}" aria-label="${esc(p.tip.join(", "))}">
+      <div class="col-plot">${(i === peak || i === points.length - 1) && p.value ? `<span class="col-cap">${opt.cap(p.value)}</span>` : ""}<div class="col-bar" style="height:${(p.value / max) * 100}%"></div></div>
+      <div class="col-x">${esc(p.label)}${p.yr ? `<span class="yr">&nbsp;${esc(p.yr)}</span>` : ""}</div>
+    </div>`).join("");
+  return `<div class="cols${points.length > 8 ? " dense" : ""}" role="list" aria-label="${esc(opt.aria)}"><div class="cols-grid" aria-hidden="true">${grid}</div><div class="cols-base"></div><div class="cols-row">${cols}</div></div>`;
+}
+function segbar(parts, total) {
+  const blocks = parts.filter(p => p.value > 0).map(p => `
+    <div class="part" tabindex="0" style="flex:${p.value} 0 0;background:${p.color};color:${p.ink}" data-tt="${tt(p.name, peso(p.value), pct(p.value, total, 1) + " of combined allotment")}" aria-label="${esc(p.name + ": " + peso(p.value) + ", " + pct(p.value, total, 1))}"><span>${pct(p.value, total, p.value / total < .01 ? 1 : 0)}</span></div>`).join("");
+  const legend = parts.map(p => `<span class="key"><span class="sw" style="background:${p.color};${p.border ? "box-shadow:inset 0 0 0 1px #b9c6e0" : ""}"></span>${esc(p.name)} <span class="amt">${pesoShort(p.value)}</span></span>`).join("");
+  return `<div class="segbar">${blocks || `<div class="part" style="flex:1;background:var(--blue-100)"></div>`}</div><div class="legend">${legend}</div>`;
+}
+function fitSegLabels() {
+  $$(".segbar .part").forEach(el => { const s = el.firstElementChild; if (!s) return; s.style.visibility = ""; if (s.scrollWidth + 16 > el.clientWidth) s.style.visibility = "hidden"; });
+}
+
+/* ---------------- Executive summary (slides) ---------------- */
+function slide(id, no, over, title, sub, body, link) {
+  return `<section class="slide" id="s-${id}" aria-labelledby="h-${id}">
+    <span class="sample-tag">Sample preview</span>
+    <header class="slide-head"><p class="overline"><span class="slide-no">${String(no).padStart(2, "0")}</span>${esc(over)}</p>
+      <h2 class="display-section" id="h-${id}">${title}</h2>${sub ? `<p class="slide-sub">${sub}</p>` : ""}</header>
+    ${body}
+    ${link ? `<footer class="slide-foot"><a class="more" href="${link[0]}">${esc(link[1])} ${ICON.arrow}</a></footer>` : ""}
+  </section>`;
+}
+function renderOverview() {
+  const d = state.data, t = d.totals, m = d.meta, sample = state.mode === "sample";
+  const s = [];
+  // 1 · Cover
+  s.push(`<section class="slide slide-cover" id="s-cover" aria-label="Cover">
+    <span class="sample-tag">Sample preview</span>
+    <div class="cover">
+      <svg class="cover-motif" viewBox="0 0 600 440" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+        <path d="M640 40C470 70 420 170 360 250S210 380 40 470" stroke="#e3e7fa" stroke-width="56" fill="none" stroke-linecap="round"/>
+        <path d="M640 40C470 70 420 170 360 250S210 380 40 470" stroke="#fff" stroke-width="3" stroke-dasharray="18 16" fill="none"/>
+        <path d="M660 150C540 170 500 240 450 300S330 420 210 480" stroke="#ed3406" stroke-opacity=".9" stroke-width="4" fill="none" stroke-linecap="round"/>
+      </svg>
+      <div class="cover-dots" aria-hidden="true"></div>
+      <div class="cover-inner">
+        <img class="cover-seal" src="assets/dpwh-logo.png" alt="Department of Public Works and Highways seal" width="120" height="120">
+        <p class="overline">Department of Public Works and Highways</p>
+        <h1 class="display-hero">Funding status<br>dashboard</h1>
+        <span class="rule" aria-hidden="true"></span>
+        <p class="lead">Executive summary of MOOE fund sources, funding requests and documentary readiness, drawn from the Automated Funding Database.</p>
+        <div class="cover-meta">
+          <span>${ICON.cal}${sample ? "Sample preview data" : "Data as of " + esc(fmtStamp(m.generated_at))}</span>
+          <span>${ICON.wallet}${d.fund_sources.map(f => esc(f.name)).join(" · ")}</span>
+        </div>
+        <div class="cover-actions">
+          <button type="button" class="btn btn-primary" data-action="present">${ICON.play}Start presentation</button>
+          <a class="btn btn-secondary" href="#/requests">Explore the details</a>
+        </div>
+      </div>
+    </div>
+  </section>`);
+
+  // 2 · At a glance
+  const availPct = t.allotment ? t.remaining / t.allotment : 0;
+  const glanceTitle = t.requests
+    ? `${pesoShort(t.remaining)} of ${pesoShort(t.allotment)} is still available`
+    : `${pesoShort(t.allotment)} is available, and no request has drawn on it yet`;
+  const parts = [
+    {name: "Evaluated", value: t.evaluated, color: "#243954", ink: "#fff"},
+    {name: "Awaiting evaluation", value: t.awaiting_evaluation, color: "#456993", ink: "#fff"},
+    {name: "Uncommitted", value: t.uncommitted, color: "#e3e7fa", ink: "#1f3149", border: true},
+  ];
+  s.push(slide("glance", 2, "At a glance", esc(glanceTitle),
+    `Combined allotment of the ${d.fund_sources.length} MOOE fund sources against what has been requested and evaluated.`,
+    `<div class="glance">
+      <div class="card hero-card">
+        <div><p class="label">Remaining balance</p><p class="hero-fig">${pesoShort(t.remaining)}</p><p class="hero-full num">${peso(t.remaining)}</p></div>
+        <p class="muted" style="font-size:14px">${pct(t.remaining, t.allotment, 1)} of the combined allotment. Remaining = total allotment − evaluated amount (rejected requests excluded).</p>
+      </div>
+      <div class="kpis">
+        ${kpi(ICON.wallet, "Total allotment", pesoShort(t.allotment), peso(t.allotment))}
+        ${kpi(ICON.inbox, "Amount requested", pesoShort(t.requested), `${int(t.requests)} request${t.requests === 1 ? "" : "s"} received`)}
+        ${kpi(ICON.scale, "Amount evaluated", pesoShort(t.evaluated), `${int(t.evaluated_requests)} request${t.evaluated_requests === 1 ? "" : "s"} evaluated`)}
+        ${kpi(ICON.check, "Approved or released", pesoShort(t.approved), `${pesoShort(t.released)} already released`)}
+      </div>
+    </div>
+    <div class="card" style="margin-top:var(--s6)">
+      <div class="card-head"><h3 class="card-heading">How the combined allotment is used</h3><p>${peso(t.allotment)} in total</p></div>
+      ${segbar(parts, t.allotment)}
+    </div>`, ["#/funds", "See fund source details"]));
+
+  // 3 · Fund sources
+  const big = d.fund_sources.slice().sort((a, b) => b.allotment - a.allotment)[0];
+  s.push(slide("funds", 3, "Fund sources",
+    big ? `${esc(big.name)} carries ${pct(big.allotment, t.allotment)} of the combined allotment` : "Fund sources",
+    m.has_fund_source_link ? "Allotment, evaluated amount and balance for each fund source." : "Allotment per fund source. Requests are not yet tagged to a fund source, so balances are tracked for the combined allotment.",
+    `<div class="grid g2">${d.fund_sources.map(fsCard).join("")}</div>`, ["#/funds", "See fund source details"]));
+
+  let no = 4;
+  if (t.requests) {
+    // 4 · Pipeline
+    const rel = d.pipeline.filter(p => p.stage === "Released").reduce((a, p) => a + p.count, 0);
+    const lead = d.pipeline.slice().sort((a, b) => b.count - a.count)[0];
+    const pTitle = rel ? `${rel} of ${t.requests} requests have reached release` : `${lead.count} of ${t.requests} requests are ${esc(lead.stage.toLowerCase())}`;
+    const maxCount = Math.max(...d.pipeline.map(p => p.count));
+    s.push(slide("pipeline", no++, "Request pipeline", pTitle,
+      "Latest status of every request, in workflow order. Bar length = number of requests.",
+      `<div class="card">${hbars(d.pipeline.map(p => ({
+        value: p.count, max: maxCount, labelHtml: chip(p.status, p.tone), color: TONE_COLOR[p.tone],
+        display: `${int(p.count)} <small>· ${pesoShort(p.requested)}</small>`,
+        tip: [p.status, `${int(p.count)} request${p.count === 1 ? "" : "s"}`, `${peso(p.requested)} requested`]})))}</div>`,
+      ["#/requests", "See every request"]));
+
+    // 5 · Purpose
+    const used = d.by_purpose.filter(p => p.requests);
+    const top = used[0];
+    s.push(slide("purpose", no++, "Demand by fund purpose",
+      `${esc(top.purpose)} accounts for ${pct(top.requested, t.requested)} of requested funds`,
+      "Total amount requested per fund purpose, largest first.",
+      `<div class="card">${hbars(used.map(p => ({
+        value: p.requested, label: p.purpose, display: `${pesoShort(p.requested)} <small>· ${int(p.requests)}</small>`,
+        tip: [p.purpose, `${peso(p.requested)} requested`, `${int(p.requests)} request${p.requests === 1 ? "" : "s"}`, `${peso(p.evaluated)} evaluated`]})))}</div>`,
+      ["#/requests", "Filter requests by purpose"]));
+
+    // 6 · Monthly
+    if (d.monthly.length) {
+      const pk = d.monthly.reduce((a, b) => b.requested > a.requested ? b : a);
+      s.push(slide("monthly", no++, "Monthly intake",
+        `Requests peaked in ${fmtMonth(pk.month)} at ${pesoShort(pk.requested)}`,
+        "Amount requested each month, by date received.",
+        `<div class="card">${columns(d.monthly.map((x, i) => ({
+          value: x.requested, label: MON[+x.month.slice(5) - 1], yr: i === 0 || x.month.endsWith("-01") ? "’" + x.month.slice(2, 4) : "",
+          tip: [fmtMonth(x.month), `${peso(x.requested)} requested`, `${int(x.count)} request${x.count === 1 ? "" : "s"}`]})),
+          {tick: v => pesoShort(v), cap: v => pesoShort(v), aria: "Amount requested per month"})}</div>`,
+        ["#/requests", "See requests by date"]));
+    }
+  } else {
+    s.push(slide("activity", no++, "Request activity", "No funding requests have been encoded yet",
+      "The REQUESTS tab of the database is still empty.",
+      `<div class="card empty">${TRAY}<div><h3>This section fills in by itself</h3><p>Once requests are added to the sheet, the next refresh shows:</p>
+        <ul><li>the approval pipeline: how many requests sit in each status</li><li>demand by fund purpose, largest first</li><li>monthly intake by date received</li></ul>
+        <button type="button" class="btn btn-secondary" data-mode="sample">Preview with sample data</button></div></div>`, null));
+  }
+
+  // Readiness
+  const reqCount = d.requirements.reduce((a, g) => a + g.elements.length, 0);
+  if (t.checklist_checked) {
+    s.push(slide("ready", no++, "Documentary readiness",
+      `${pct(t.checklist_done, t.checklist_checked)} of checked requirements are on file`,
+      `${int(t.complete_requests)} of ${int(t.requests)} requests have every required document.`,
+      `<div class="grid g2" style="align-items:start">
+        <div class="card hero-card"><div><p class="label">Requirements accomplished</p><p class="ready-fig">${pct(t.checklist_done, t.checklist_checked)}</p><p class="hero-full num">${int(t.checklist_done)} of ${int(t.checklist_checked)} checked</p></div>
+          <div><div class="meter"><i style="width:${pct(t.checklist_done, t.checklist_checked, 1)}"></i></div><p class="muted" style="font-size:13.5px">${int(t.complete_requests)} requests fully complete</p></div></div>
+        <div class="card"><div class="card-head"><h3 class="card-heading">Most often missing</h3><p>requests missing the document</p></div>
+          ${d.most_missing.length ? hbars(d.most_missing.slice(0, 5).map(x => ({value: x.missing, label: x.name, color: TONE_COLOR.warning,
+            labelHtml: `<span style="display:block">${esc(x.name)}</span><span class="muted" style="font-size:12.5px">${esc(x.purpose)}</span>`,
+            display: `${int(x.missing)} <small>of ${int(x.checked)}</small>`, tip: [x.name, x.purpose, `Missing in ${x.missing} of ${x.checked} checked requests`]}))) : `<p class="muted">${chip("No missing documents", "success")}</p>`}
+        </div></div>`, ["#/requirements", "See all requirements"]));
+  } else {
+    s.push(slide("ready", no++, "Documentary requirements",
+      `${reqCount} documentary requirements across ${d.requirements.length} fund purposes`,
+      "Number of documents each fund purpose must submit before funding.",
+      `<div class="card">${hbars(d.requirements.slice().sort((a, b) => b.elements.length - a.elements.length).map(g => ({
+        value: g.elements.length, label: g.purpose, display: `${g.elements.length} <small>documents</small>`,
+        tip: [g.purpose, `${g.elements.length} required documents`, g.status_set ? "Status: active" : "Status not set in the sheet"]})))}</div>`,
+      ["#/requirements", "See every requirement"]));
+  }
+
+  // Takeaways
+  const topNotes = d.notes.filter(n => n.tone !== "info").slice(0, 3);
+  s.push(slide("takeaways", no++, "Summary", "Key takeaways", null,
+    `<ol class="insights">${d.insights.map(i => `<li>${esc(i)}</li>`).join("")}</ol>
+     ${topNotes.length ? `<div style="margin-top:var(--s8)"><p class="label" style="margin-bottom:var(--s3)">Data notes for decision</p><div class="notes">${topNotes.map(noteHtml).join("")}</div></div>` : ""}`,
+    ["#/about", "How these figures are calculated"]));
+
+  $("#slides").innerHTML = s.join("");
+}
+function kpi(icon, label, value, sub) {
+  return `<div class="card kpi"><p class="label">${icon}${esc(label)}</p><p class="kpi-value">${value}</p><p class="kpi-sub num">${sub}</p></div>`;
+}
+function fsCard(f) {
+  const d = state.data, linked = d.meta.has_fund_source_link;
+  return `<div class="card">
+    <div class="fs-name"><h3 class="card-heading">${esc(f.name)}</h3><span class="tag">${pct(f.allotment, d.totals.allotment)} of total</span></div>
+    <p class="label">Total allotment</p>
+    <p class="fs-amt">${pesoShort(f.allotment)}</p>
+    <p class="hero-full num">${peso(f.allotment)}</p>
+    ${linked ? `<div class="meter" title="Evaluated share"><i style="width:${pct(f.evaluated, f.allotment, 1)}"></i></div>
+      <p class="muted num" style="font-size:13.5px">${pesoShort(f.evaluated)} evaluated · ${pesoShort(f.remaining)} remaining · ${int(f.requests)} requests</p>`
+    : `<div class="meter" aria-hidden="true"><i style="width:${pct(f.allotment, d.totals.allotment, 1)}"></i></div>
+      <p class="muted" style="font-size:13.5px">Share of the combined allotment</p>`}
+  </div>`;
+}
+const noteHtml = n => `<div class="note ${n.tone}"><span class="g" aria-hidden="true">${GLYPH[n.tone] || "●"}</span><div><b>${esc(n.title)}</b><p>${esc(n.text)}</p></div></div>`;
+
+/* ---------------- Fund sources page ---------------- */
+function renderFunds() {
+  const d = state.data, t = d.totals, linked = d.meta.has_fund_source_link;
+  const rows = d.fund_sources.map(f => `<tr><th scope="row" style="background:none;position:static;font-weight:600">${esc(f.name)}</th>
+    <td class="r">${peso(f.allotment)}</td><td class="r">${pct(f.allotment, t.allotment, 1)}</td>
+    <td class="r">${linked ? peso(f.requested) : "—"}</td><td class="r">${linked ? peso(f.evaluated) : "—"}</td><td class="r">${linked ? peso(f.remaining) : "—"}</td></tr>`).join("");
+  const parts = [
+    {name: "Evaluated", value: t.evaluated, color: "#243954", ink: "#fff"},
+    {name: "Awaiting evaluation", value: t.awaiting_evaluation, color: "#456993", ink: "#fff"},
+    {name: "Uncommitted", value: t.uncommitted, color: "#e3e7fa", ink: "#1f3149", border: true},
+  ];
+  $("#fundsBody").innerHTML = `
+    <div class="grid g2" style="margin-bottom:var(--s6)">${d.fund_sources.map(fsCard).join("")}</div>
+    <div class="card" style="margin-bottom:var(--s6)">
+      <div class="card-head"><h2 class="card-heading">Combined allotment</h2><p>${peso(t.allotment)}</p></div>
+      ${segbar(parts, t.allotment)}
+    </div>
+    <div class="table-wrap"><table>
+      <caption class="sr-only">Allotment and utilization per fund source</caption>
+      <thead><tr><th scope="col">Fund source</th><th scope="col" class="r">Total allotment</th><th scope="col" class="r">Share</th><th scope="col" class="r">Requested</th><th scope="col" class="r">Evaluated</th><th scope="col" class="r">Remaining</th></tr></thead>
+      <tbody>${rows}</tbody>
+      <tfoot><tr><td>Combined</td><td class="r">${peso(t.allotment)}</td><td class="r">100.0%</td><td class="r">${peso(t.requested)}</td><td class="r">${peso(t.evaluated)}</td><td class="r">${peso(t.remaining)}</td></tr></tfoot>
+    </table></div>
+    ${linked ? "" : `<p class="muted" style="font-size:13.5px;margin-top:var(--s3)">— Requests are not yet tagged to a fund source, so requested, evaluated and remaining amounts are shown for the combined allotment only. See <a href="#/about">About the data</a>.</p>`}`;
+}
+
+/* ---------------- Requests page ---------------- */
+function renderRequestsShell() {
+  const d = state.data;
+  if (!d.requests.length) {
+    $("#requestsBody").innerHTML = `<div class="card empty">${TRAY}<div><h3>No funding requests yet</h3><p>The REQUESTS tab has no rows. When requests are encoded, they appear here with their status, amounts and document checklist on the next refresh.</p><p style="margin-top:var(--s4)"><button type="button" class="btn btn-secondary" data-mode="sample">Preview with sample data</button></p></div></div>`;
+    return;
+  }
+  const purposes = [...new Set(d.requests.map(r => r.purpose))].sort();
+  const statuses = d.pipeline.map(p => p.status);
+  $("#requestsBody").innerHTML = `
+    <div class="toolbar" role="search">
+      <div class="field grow"><label for="rq">Search</label><input id="rq" class="input" type="search" placeholder="e.g. SAMPLE-0012 or dredging" autocomplete="off"></div>
+      <div class="field"><label for="rp">Fund purpose</label><select id="rp" class="select"><option value="">All purposes</option>${purposes.map(p => `<option>${esc(p)}</option>`).join("")}</select></div>
+      <div class="field"><label for="rs">Status</label><select id="rs" class="select"><option value="">All statuses</option>${statuses.map(p => `<option>${esc(p)}</option>`).join("")}</select></div>
+      <button type="button" class="btn btn-secondary" id="exportCsv">${ICON.download}Export CSV</button>
+    </div>
+    <p class="summary-line" id="reqSummary" aria-live="polite"></p>
+    <div class="table-wrap"><table id="reqTable">
+      <caption class="sr-only">Funding requests</caption>
+      <thead><tr>
+        ${th("fund_id", "Fund ID")}${th("purpose", "Fund purpose")}${th("received", "Received")}${th("requested", "Requested", true)}${th("evaluated", "Evaluated", true)}${th("stage_order", "Status")}${th("docs", "Documents")}
+      </tr></thead><tbody></tbody></table>
+      <div class="load-more" id="loadMore" hidden><button type="button" class="btn btn-secondary">Show 50 more</button></div>
+    </div>`;
+  $("#rq").addEventListener("input", e => { state.req.q = e.target.value.trim().toLowerCase(); state.req.limit = 50; renderRequestRows(); });
+  $("#rp").addEventListener("change", e => { state.req.purpose = e.target.value; state.req.limit = 50; renderRequestRows(); });
+  $("#rs").addEventListener("change", e => { state.req.status = e.target.value; state.req.limit = 50; renderRequestRows(); });
+  $("#exportCsv").addEventListener("click", exportCsv);
+  $("#loadMore button").addEventListener("click", () => { state.req.limit += 50; renderRequestRows(); });
+  $$("#reqTable th button.sort").forEach(b => b.addEventListener("click", () => {
+    const k = b.dataset.k; state.req.dir = state.req.sort === k ? -state.req.dir : (["fund_id", "purpose", "stage_order"].includes(k) ? 1 : -1); state.req.sort = k; renderRequestRows();
+  }));
+  renderRequestRows();
+}
+const th = (k, label, right) => `<th scope="col" class="${right ? "r" : ""}" aria-sort="none" data-k="${k}"><button class="sort" data-k="${k}">${label}<span class="arr" aria-hidden="true"></span></button></th>`;
+function filteredRequests() {
+  const {q, purpose, status, sort, dir} = state.req;
+  const val = r => sort === "docs" ? (r.checklist.total ? r.checklist.done / r.checklist.total : -1) : sort === "evaluated" ? (r.evaluated ?? -1) : (r[sort] ?? "");
+  return state.data.requests.filter(r =>
+    (!purpose || r.purpose === purpose) && (!status || r.status === status) &&
+    (!q || [r.fund_id, r.project_id, r.purpose, r.status].join(" ").toLowerCase().includes(q))
+  ).sort((a, b) => { const x = val(a), y = val(b); return (x > y ? 1 : x < y ? -1 : 0) * dir; });
+}
+function renderRequestRows() {
+  const rows = filteredRequests(), shown = rows.slice(0, state.req.limit);
+  const sumReq = rows.reduce((a, r) => a + r.requested, 0), sumEval = rows.reduce((a, r) => a + (r.stage === "Rejected" ? 0 : (r.evaluated || 0)), 0);
+  $("#reqSummary").innerHTML = `Showing <strong>${int(rows.length)}</strong> of ${int(state.data.requests.length)} requests · <strong>${peso(sumReq)}</strong> requested · ${peso(sumEval)} evaluated <span class="hide-sm">(rejected excluded)</span>`;
+  $("#reqTable tbody").innerHTML = shown.length ? shown.map(r => {
+    const c = r.checklist, docs = c.total ? `<div class="mini"><div class="meter"><i style="width:${pct(c.done, c.total, 1)};background:${c.done === c.total ? "var(--success)" : "var(--navy-900)"}"></i></div><span>${c.done}/${c.total}</span></div>` : `<span class="muted">—</span>`;
+    return `<tr><td><button class="row-btn" data-open="${esc(r.fund_id)}" aria-label="Open details for ${esc(r.fund_id)}">${esc(r.fund_id)}</button></td>
+      <td>${esc(r.purpose)}</td><td style="white-space:nowrap">${fmtDate(r.received)}</td>
+      <td class="r">${peso(r.requested)}</td><td class="r">${r.evaluated == null ? '<span class="muted">—</span>' : peso(r.evaluated)}</td>
+      <td>${chip(r.status, r.tone)}</td><td>${docs}</td></tr>`;
+  }).join("") : `<tr><td colspan="7" class="muted" style="text-align:center;padding:var(--s8)">No requests match these filters.</td></tr>`;
+  $("#loadMore").hidden = rows.length <= state.req.limit;
+  $$("#reqTable thead th").forEach(h => {
+    const on = h.dataset.k === state.req.sort;
+    h.setAttribute("aria-sort", on ? (state.req.dir > 0 ? "ascending" : "descending") : "none");
+    $(".arr", h).textContent = on ? (state.req.dir > 0 ? "▲" : "▼") : "";
+  });
+}
+function exportCsv() {
+  const cols = ["fund_id", "project_id", "purpose", "received", "requested", "evaluated", "status", "status_on", "documents_done", "documents_required"];
+  const q = v => { const s = String(v ?? ""); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  const lines = [cols.join(",")].concat(filteredRequests().map(r => [r.fund_id, r.project_id, r.purpose, (r.received || "").slice(0, 10), r.requested, r.evaluated ?? "", r.status, (r.status_on || "").slice(0, 10), r.checklist.done, r.checklist.total].map(q).join(",")));
+  const blob = new Blob(["﻿" + lines.join("\n")], {type: "text/csv"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `funding-requests-${state.mode === "sample" ? "SAMPLE-" : ""}${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function openRequest(id) {
+  const r = state.data.requests.find(x => x.fund_id === id); if (!r) return;
+  const c = r.checklist, dlg = $("#detail");
+  dlg.innerHTML = `
+    <div class="dlg-head"><div><p class="overline">Funding request${state.mode === "sample" ? " · sample" : ""}</p><h2 id="dlgTitle">${esc(r.fund_id)}</h2>${chip(r.status, r.tone)}</div>
+      <button class="icon-btn" data-close aria-label="Close">${ICON.x}</button></div>
+    <div class="dlg-body">
+      <dl class="facts">
+        <div><dt>Project ID</dt><dd class="code">${esc(r.project_id || "—")}</dd></div>
+        <div><dt>Fund purpose</dt><dd>${esc(r.purpose)}</dd></div>
+        <div><dt>Amount requested</dt><dd class="num">${peso(r.requested)}</dd></div>
+        <div><dt>Amount evaluated</dt><dd class="num">${r.evaluated == null ? "Not yet evaluated" : peso(r.evaluated)}</dd></div>
+        <div><dt>Date received</dt><dd>${fmtDate(r.received)}</dd></div>
+        <div><dt>Latest status update</dt><dd>${fmtDate(r.status_on)}</dd></div>
+        ${r.fund_source ? `<div><dt>Fund source</dt><dd>${esc(r.fund_source)}</dd></div>` : ""}
+        ${r.office ? `<div><dt>Office</dt><dd>${esc(r.office)}</dd></div>` : ""}
+        <div><dt>Documents on file</dt><dd>${int(r.documents)}</dd></div>
+      </dl>
+      <h3>Status history</h3>
+      ${r.history.length ? `<ol class="timeline">${r.history.map(h => `<li><time>${fmtDate(h.on)}</time>${h.from ? esc(h.from) + " → " : ""}<b>${esc(h.to)}</b></li>`).join("")}</ol>` : `<p class="muted">No status updates recorded yet.</p>`}
+      <h3>Documentary requirements <span class="muted" style="font-weight:500">· ${c.done} of ${c.total} on file</span></h3>
+      ${c.items.length ? `<ul class="checks">${c.items.map(i => `<li><span class="${i.done === true ? "ok" : i.done === false ? "no" : "na"}" aria-hidden="true">${i.done === true ? "✓" : i.done === false ? "×" : "●"}</span><span>${esc(i.name)} <span class="sr-only">${i.done === true ? "accomplished" : i.done === false ? "missing" : "not yet checked"}</span>${i.done === false ? ` <span class="chip chip-danger" style="margin-left:6px">Missing</span>` : ""}</span></li>`).join("")}</ul>` : `<p class="muted">No requirement list is defined for this fund purpose.</p>`}
+    </div>`;
+  dlg.showModal();
+  $("[data-close]", dlg).focus();
+}
+
+/* ---------------- Requirements page ---------------- */
+function renderRequirements() {
+  const d = state.data, has = d.totals.checklist_checked > 0;
+  const groups = d.requirements.map(g => `
+    <div class="card req-card">
+      <div class="card-head" style="align-items:center"><h2 class="card-heading">${esc(g.purpose)}</h2>
+        <div class="chips"><span class="tag">${g.elements.length} documents</span>${g.status_set ? chip("Active", "success") : chip("Status not set", "neutral")}</div></div>
+      <ol>${g.elements.map((e, i) => {
+        const n = e.done + e.missing;
+        return `<li><span class="n">${i + 1}</span><span>${esc(e.name)}</span><span class="stat">${has && n ? `${e.done} of ${n} on file${e.missing ? ` · <b style="color:var(--warning)">${e.missing} missing</b>` : ""}` : ""}</span></li>`;
+      }).join("")}</ol>
+    </div>`).join("");
+  $("#requirementsBody").innerHTML = `
+    ${has ? "" : `<div class="note info" style="margin-bottom:var(--s6)"><span class="g" aria-hidden="true">●</span><div><b>Completion counts appear once requests are checked</b><p>CHECKLIST_STATUS has no request-level rows yet, so each list shows the required documents only.</p></div></div>`}
+    <div class="grid g2">${groups}</div>`;
+}
+
+/* ---------------- Coverage page ---------------- */
+function renderCoverage() {
+  const d = state.data, o = d.offices, l = d.locations;
+  const maxR = Math.max(...o.by_region.map(r => r.count), 1);
+  $("#coverageBody").innerHTML = `
+    <div class="grid g4" style="margin-bottom:var(--s6)">
+      ${kpi("", "Implementing offices", int(o.count), `${o.by_region.length} regions`)}
+      ${kpi("", "Provinces", int(l.provinces), `${int(l.regions)} regions in the location list`)}
+      ${kpi("", "Cities and municipalities", int(l.cities), "taggable locations")}
+      ${kpi("", "Barangays", int(l.barangays), "taggable locations")}
+    </div>
+    <div class="grid g2" style="margin-bottom:var(--s6);align-items:start">
+      <div class="card"><div class="card-head"><h2 class="card-heading">Offices per region</h2><p>regional + district engineering offices</p></div>
+        ${hbars(o.by_region.map(r => ({value: r.count, label: r.region, display: int(r.count), tip: [`Region ${r.region}`, `${r.count} offices`]})), {max: maxR, lw: "88px", rs: "40px"})}</div>
+      <div class="card"><div class="card-head"><h2 class="card-heading">Office directory</h2><p id="offCount">${int(o.count)} offices</p></div>
+        <div class="toolbar"><div class="field grow"><label for="oq">Search offices</label><input id="oq" class="input" type="search" placeholder="e.g. Bulacan" autocomplete="off"></div>
+          <div class="field" style="min-width:140px"><label for="or">Region</label><select id="or" class="select"><option value="">All</option>${o.by_region.map(r => `<option>${esc(r.region)}</option>`).join("")}</select></div></div>
+        <div class="table-wrap scroll-y"><table><caption class="sr-only">Implementing offices</caption><thead><tr><th scope="col">ID</th><th scope="col">Office</th><th scope="col">Region</th></tr></thead><tbody id="offRows"></tbody></table></div>
+      </div>
+    </div>
+    <div class="card"><div class="card-head"><h2 class="card-heading">Item catalog</h2><p>${d.items.length} work items requests can be evaluated against</p></div>
+      <ul class="catalog">${d.items.map(i => `<li><span class="code">${esc(i.id)}</span><span>${esc(i.name)}</span></li>`).join("")}</ul></div>`;
+  const draw = () => {
+    const q = $("#oq").value.trim().toLowerCase(), r = $("#or").value;
+    const rows = o.list.filter(x => (!r || x.region === r) && (!q || (x.office + " " + x.id).toLowerCase().includes(q)));
+    $("#offCount").textContent = `${int(rows.length)} of ${int(o.count)} offices`;
+    $("#offRows").innerHTML = rows.map(x => `<tr><td class="code" style="white-space:nowrap">${esc(x.id)}</td><td>${esc(x.office)}</td><td>${esc(x.region)}</td></tr>`).join("") || `<tr><td colspan="3" class="muted">No offices match.</td></tr>`;
+  };
+  $("#oq").addEventListener("input", draw); $("#or").addEventListener("change", draw); draw();
+}
+
+/* ---------------- About page ---------------- */
+function renderAbout() {
+  const d = state.data, m = d.meta;
+  $("#aboutBody").innerHTML = `
+    <div class="grid g2" style="align-items:start">
+      <div class="card"><div class="card-head"><h2 class="card-heading">Freshness</h2></div>
+        <dl class="defs">
+          <dt>Last refreshed</dt><dd>${state.mode === "sample" ? "Sample data, not refreshed" : esc(fmtStamp(m.generated_at)) + " (Philippine time)"}</dd>
+          <dt>Schedule</dt><dd>${esc(m.refresh_schedule || "")}</dd>
+          <dt>Refresh now</dt><dd>In the GitHub repository, open Actions → “Refresh dashboard” → Run workflow. The page updates about two minutes later.</dd>
+          <dt>Source</dt><dd>Automated Funding Database (Google Sheets). The sheet link is kept private as a repository secret.</dd>
+        </dl></div>
+      <div class="card"><div class="card-head"><h2 class="card-heading">Tabs read on the last refresh</h2></div>
+        <div class="table-wrap" style="box-shadow:none"><table><thead><tr><th scope="col">Sheet tab</th><th scope="col" class="r">Rows</th><th scope="col">Read</th></tr></thead>
+        <tbody>${m.tabs.map(x => `<tr><td class="code">${esc(x.tab)}</td><td class="r">${int(x.rows)}</td><td>${x.ok ? chip("OK", "success") : chip("Failed", "danger")}</td></tr>`).join("")}</tbody></table></div></div>
+    </div>
+    <div class="card" style="margin-top:var(--s6)"><div class="card-head"><h2 class="card-heading">How figures are calculated</h2></div>
+      <dl class="defs">
+        <dt>Total allotment</dt><dd>Sum of <span class="code">total_allotment</span> in CHOICES_FUND_SOURCE.</dd>
+        <dt>Amount requested</dt><dd>Sum of <span class="code">request_total</span> in REQUESTS.</dd>
+        <dt>Amount evaluated</dt><dd>Sum of <span class="code">request_total</span> in EVALUATION, leaving out requests whose latest status is rejected.</dd>
+        <dt>Awaiting evaluation</dt><dd>Requested amount of requests with no EVALUATION row yet (rejected excluded).</dd>
+        <dt>Remaining balance</dt><dd>Total allotment − amount evaluated.</dd>
+        <dt>Uncommitted</dt><dd>Total allotment − amount evaluated − awaiting evaluation.</dd>
+        <dt>Status</dt><dd>The latest <span class="code">current_status</span> per fund ID in FUNDING_STATUS_HISTORY (by date). Colour follows the wording: approved/released green, on hold amber, rejected red.</dd>
+        <dt>Documents on file</dt><dd>CHECKLIST_STATUS rows marked accomplished ÷ requirements checked for that fund purpose.</dd>
+      </dl></div>
+    <div style="margin-top:var(--s6)"><h2 class="card-heading" style="margin-bottom:var(--s3)">Data notes and recommendations</h2>
+      <div class="notes">${d.notes.length ? d.notes.map(noteHtml).join("") : `<p class="muted">No data issues found on the last refresh.</p>`}</div></div>
+    <div class="card" style="margin-top:var(--s6)"><div class="card-head"><h2 class="card-heading">What is never published</h2></div>
+      <p class="muted">The ROLES tab (passcodes), permission and audit-log tabs, evaluation remarks and document links are never copied to this public page.</p></div>`;
+}
+
+/* ---------------- Routing ---------------- */
+const TITLES = {overview: "Executive summary", funds: "Fund sources", requests: "Funding requests", requirements: "Requirements", coverage: "Offices & coverage", about: "About the data"};
+function route() {
+  if (!state.data) return;
+  let page = (location.hash.match(/^#\/(\w+)/) || [])[1] || "overview";
+  if (!TITLES[page]) page = "overview";
+  $$(".page").forEach(p => p.hidden = p.dataset.page !== page);
+  $$("[data-nav]").forEach(a => a.dataset.nav === page ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  document.title = `${TITLES[page]} · Funding Status Dashboard · DPWH`;
+  closeNav();
+  if (!document.body.classList.contains("presenting")) window.scrollTo(0, 0);
+  requestAnimationFrame(fitSegLabels);
+}
+function renderAll() {
+  $("#loading").hidden = true;
+  renderChrome(); renderOverview(); renderFunds(); renderRequestsShell(); renderRequirements(); renderCoverage(); renderAbout();
+  route();
+  if (document.body.classList.contains("presenting")) setupSlides();
+}
+
+/* ---------------- Navigation drawer ---------------- */
+function closeNav() { document.body.classList.remove("nav-open"); $("#menuBtn").setAttribute("aria-expanded", "false"); }
+$("#menuBtn").addEventListener("click", () => { const open = document.body.classList.toggle("nav-open"); $("#menuBtn").setAttribute("aria-expanded", String(open)); });
+$("#scrim").addEventListener("click", closeNav);
+
+/* ---------------- Presentation mode ---------------- */
+let slideEls = [], current = 0, observer = null;
+function setupSlides() {
+  slideEls = $$("#slides .slide");
+  observer && observer.disconnect();
+  observer = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { current = slideEls.indexOf(e.target); updateHud(); } }), {threshold: .55});
+  slideEls.forEach(s => observer.observe(s));
+  updateHud();
+}
+function updateHud() {
+  $("#hudCount").textContent = `${current + 1} / ${slideEls.length}`;
+  $("#progress").style.width = `${((current + 1) / slideEls.length) * 100}%`;
+}
+function go(i) { current = Math.max(0, Math.min(slideEls.length - 1, i)); slideEls[current].scrollIntoView({behavior: "smooth"}); updateHud(); }
+function startPresenting() {
+  if (location.hash && !location.hash.startsWith("#/overview")) location.hash = "#/overview";
+  document.documentElement.classList.add("presenting"); document.body.classList.add("presenting");
+  closeNav(); setupSlides(); current = 0; window.scrollTo(0, 0); updateHud();
+  if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+}
+function stopPresenting() {
+  document.documentElement.classList.remove("presenting"); document.body.classList.remove("presenting");
+  observer && observer.disconnect();
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  route();
+}
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && document.body.classList.contains("presenting")) stopPresenting(); });
+document.addEventListener("keydown", e => {
+  if (!document.body.classList.contains("presenting") || $("#detail").open) return;
+  if (["ArrowRight", "ArrowDown", "PageDown", " "].includes(e.key)) { e.preventDefault(); go(current + 1); }
+  else if (["ArrowLeft", "ArrowUp", "PageUp"].includes(e.key)) { e.preventDefault(); go(current - 1); }
+  else if (e.key === "Home") { e.preventDefault(); go(0); }
+  else if (e.key === "End") { e.preventDefault(); go(slideEls.length - 1); }
+  else if (e.key === "Escape") stopPresenting();
+});
+$("#hud").addEventListener("click", e => {
+  const b = e.target.closest("[data-hud]"); if (!b) return;
+  if (b.dataset.hud === "prev") go(current - 1); else if (b.dataset.hud === "next") go(current + 1); else stopPresenting();
+});
+
+/* ---------------- Global clicks ---------------- */
+document.addEventListener("click", e => {
+  const modeBtn = e.target.closest("[data-mode]");
+  if (modeBtn) { setMode(modeBtn.dataset.mode); closeNav(); return; }
+  if (e.target.closest("[data-action=present]")) { startPresenting(); return; }
+  const open = e.target.closest("[data-open]");
+  if (open) { openRequest(open.dataset.open); return; }
+  if (e.target.closest("[data-close]") || e.target === $("#detail")) { $("#detail").close(); return; }
+  const link = e.target.closest('a[href^="#/"]');
+  if (link && document.body.classList.contains("presenting")) stopPresenting();
+});
+window.addEventListener("hashchange", route);
+window.addEventListener("resize", () => requestAnimationFrame(fitSegLabels));
+
+/* ---------------- Tooltip (hover + keyboard focus) ---------------- */
+const tip = $("#tip");
+function showTip(el, x, y) {
+  let lines; try { lines = JSON.parse(el.dataset.tt); } catch { return; }
+  tip.innerHTML = ""; const b = document.createElement("b"); b.textContent = lines[0]; tip.appendChild(b);
+  lines.slice(1).forEach(l => { const dv = document.createElement("div"); dv.textContent = l; tip.appendChild(dv); });
+  tip.classList.add("on"); placeTip(x, y);
+}
+function placeTip(x, y) {
+  const r = tip.getBoundingClientRect(), pad = 14;
+  let left = x + pad, top = y + pad;
+  if (left + r.width > innerWidth - 8) left = x - r.width - pad;
+  if (top + r.height > innerHeight - 8) top = y - r.height - pad;
+  tip.style.left = Math.max(8, left) + "px"; tip.style.top = Math.max(8, top) + "px";
+}
+document.addEventListener("pointerover", e => { const el = e.target.closest("[data-tt]"); if (el) showTip(el, e.clientX, e.clientY); });
+document.addEventListener("pointermove", e => { if (tip.classList.contains("on") && e.target.closest("[data-tt]")) placeTip(e.clientX, e.clientY); });
+document.addEventListener("pointerout", e => { const el = e.target.closest("[data-tt]"); if (el && !el.contains(e.relatedTarget)) tip.classList.remove("on"); });
+document.addEventListener("focusin", e => { const el = e.target.closest("[data-tt]"); if (el) { const r = el.getBoundingClientRect(); showTip(el, r.left + Math.min(r.width / 2, 240), r.top); } });
+document.addEventListener("focusout", () => tip.classList.remove("on"));
+window.addEventListener("scroll", () => tip.classList.remove("on"), {passive: true});
+
+/* ---------------- Start ---------------- */
+setMode(new URLSearchParams(location.search).get("sample") === "1" ? "sample" : "live");
+</script>
+</body>
+</html>

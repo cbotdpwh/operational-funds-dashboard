@@ -1,0 +1,28 @@
+{
+  "_readme": "Settings for the dashboard refresh. The Google Sheet ID is NOT stored here on purpose: it lives in the repository secret SHEET_ID so the sheet link is never public.",
+  "dashboard_title": "Funding Status Dashboard",
+  "organization": "Department of Public Works and Highways",
+  "timezone": "Asia/Manila",
+  "stale_after_hours": 30,
+  "refresh_schedule_text": "Daily at 7:05 AM, and hourly from 8:05 AM to 5:05 PM on weekdays (Philippine time)",
+  "tabs": {
+    "CHOICES_FUND_SOURCE": 36286024,
+    "REQUESTS": 1146689557,
+    "EVALUATION": 41605863,
+    "EVALUATION_ITEMS": 1399584844,
+    "FUNDING_STATUS_HISTORY": 2002356733,
+    "CHECKLIST_ELEMENTS": 507082106,
+    "CHECKLIST_STATUS": 516145752,
+    "FUNDING_DOCUMENTS": 782283883,
+    "ITEM_CATALOG": 71730603,
+    "OFFICE_REF": 903709624,
+    "LOCATION_REF": 0,
+    "CHOICES": 1959310363
+  },
+  "required_tabs": ["CHOICES_FUND_SOURCE", "REQUESTS", "EVALUATION"],
+  "privacy": {
+    "_note": "These columns are never copied into the public dashboard data.",
+    "publish_document_links": false,
+    "publish_evaluation_remarks": false
+  }
+}

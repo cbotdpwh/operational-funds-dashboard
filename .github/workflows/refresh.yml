@@ -1,0 +1,67 @@
+# Refresh dashboard
+# Like a delivery truck on a timetable: at each scheduled time it picks up the
+# latest figures from the Google Sheet, rebuilds the summary and drops the
+# updated page on GitHub Pages. You can also send the truck out right away
+# with "Run workflow" on the Actions tab.
+name: Refresh dashboard
+
+on:
+  schedule:
+    - cron: "5 23 * * *"     # 07:05 AM Philippine time, every day (cron runs in UTC)
+    - cron: "5 0-9 * * 1-5"  # 08:05 AM to 05:05 PM Philippine time, Monday to Friday
+  workflow_dispatch: {}       # "Run workflow" button
+  push:
+    branches: [main]          # rebuild whenever the page or script changes
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the dashboard files
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install the Google sign-in helper (used only if GCP_SA_KEY is set)
+        run: pip install --quiet google-auth requests
+
+      - name: Pull the latest figures from the Google Sheet
+        env:
+          SHEET_ID: ${{ secrets.SHEET_ID }}
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+        run: python scripts/build_data.py --out site/data/dashboard.json
+
+      - name: Assemble the website
+        run: |
+          cp index.html site/
+          cp -r assets site/
+          cp data/sample.json site/data/
+          touch site/.nojekyll
+
+      - name: Package the website for GitHub Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
