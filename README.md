@@ -46,6 +46,9 @@ Funding Status.xlsx (Google Drive) ──► GitHub Actions ──► scripts/bu
 * Runs daily at **7:05 AM** and hourly **8:05 AM – 5:05 PM on weekdays** (Philippine time).
 * Run it any time: **Actions → Refresh dashboard → Run workflow** (about 2 minutes).
 * If the workbook can't be read, the run stops and the **last good page stays online**.
+* **Open pages update themselves.** A dashboard left open (for example on a screen in the office)
+  checks for a newer data file every 10 minutes, and whenever its tab comes back into view, then
+  redraws in place with a short "Figures updated" notice. No reload needed.
 
 ### Secrets (Settings → Secrets and variables → Actions)
 

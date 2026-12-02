@@ -312,6 +312,13 @@ dialog::backdrop{background:rgba(39,38,60,.45)}
 .state p{animation:m-fade 200ms var(--m-ease) 300ms both}
 @keyframes spin{to{transform:rotate(360deg)}}
 
+/* ---------- Update notice ---------- */
+.toast{position:fixed;right:24px;bottom:24px;z-index:90;display:flex;align-items:center;gap:var(--s3);max-width:min(420px,calc(100vw - 32px));padding:12px 16px;border-radius:var(--r-card);background:var(--navy-950);color:#fff;box-shadow:var(--shadow-dialog);font:500 14px/1.4 var(--f-body);animation:m-up 320ms var(--m-ease-enter) both}
+.toast[hidden]{display:none}
+.toast .g{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--success-bg);color:var(--success);font-weight:700;flex:none}
+.toast.out{animation:m-out var(--m-close) var(--m-ease) forwards}
+body.presenting .toast{bottom:88px}
+
 /* ---------- Presentation mode ---------- */
 .hud{display:none}
 body.presenting .topbar,body.presenting .sidebar,body.presenting .ctx,body.presenting .slide-foot,body.presenting .page:not([data-page="overview"]){display:none!important}
@@ -534,6 +541,7 @@ body.presenting .slide.pending .segbar{clip-path:inset(0 100% 0 0)}
 
 <dialog id="detail" aria-labelledby="dlgTitle"></dialog>
 <div id="tip" role="tooltip" aria-hidden="true"></div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden><span class="g" aria-hidden="true">✓</span><span id="toastTxt"></span></div>
 
 <script>
 "use strict";
@@ -1157,6 +1165,41 @@ document.addEventListener("pointerout", e => { const el = e.target.closest("[dat
 document.addEventListener("focusin", e => { const el = e.target.closest("[data-tt]"); if (el && !el.matches(".tab")) { const r = el.getBoundingClientRect(); showTip(el, r.left + Math.min(r.width / 2, 240), r.top); } });
 document.addEventListener("focusout", () => tip.classList.remove("on"));
 window.addEventListener("scroll", () => tip.classList.remove("on"), {passive: true});
+
+/* ---------------- Live updates: an open page picks up new figures by itself ----------------
+   GitHub rebuilds data/dashboard.json on its schedule; every 10 minutes (and whenever the
+   tab comes back into view) the page checks for a newer file and redraws in place. */
+const CHECK_EVERY = 10 * 60 * 1000;
+let checking = false, toastTimer = 0;
+function toast(msg) {
+  const t = $("#toast"); $("#toastTxt").textContent = msg; t.classList.remove("out"); t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { if (!motionOn()) { t.hidden = true; return; } t.classList.add("out"); setTimeout(() => { t.hidden = true; t.classList.remove("out"); }, 140); }, 6000);
+}
+async function checkForUpdate() {
+  if (checking || document.hidden || !state.data) return;
+  checking = true;
+  try {
+    const res = await fetch("data/dashboard.json?t=" + Date.now(), {cache: "no-store"});
+    if (!res.ok) return;
+    const fresh = await res.json();
+    if (fresh.meta.generated_at === state.data.meta.generated_at) { renderChrome(); return; }
+    if ($("#detail").open) { state.pending = fresh; return; }
+    applyUpdate(fresh);
+  } catch (e) { /* offline or mid-deploy: try again next time */ } finally { checking = false; }
+}
+function applyUpdate(fresh) {
+  const changed = JSON.stringify(fresh.records) !== JSON.stringify(state.data.records) || fresh.meta.report_as_of !== state.data.meta.report_as_of;
+  state.data = fresh; state.pending = null;
+  renderChrome();
+  if (!changed) return;
+  renderTabs(); renderContent();
+  if (document.body.classList.contains("presenting")) setupSlides(true);
+  else build($(".page:not([hidden])"));
+  toast(`Figures updated · report as of ${fmtDate(fresh.meta.report_as_of)}, refreshed ${fmtStamp(fresh.meta.generated_at)}`);
+}
+$("#detail").addEventListener("close", () => { if (state.pending) applyUpdate(state.pending); });
+setInterval(checkForUpdate, CHECK_EVERY);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) checkForUpdate(); });
 
 load().catch(showError);
 </script>
