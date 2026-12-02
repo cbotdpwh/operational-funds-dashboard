@@ -520,7 +520,7 @@ body.presenting .slide.pending .segbar{clip-path:inset(0 100% 0 0)}
     <div id="regionsBody"></div>
   </section>
   <section class="page" data-page="funds" hidden>
-    <div class="page-head"><div><p class="overline">Details</p><h1 class="page-heading">Fund sources</h1><p>What was released under MOOE 2025 and MOOE 2026, and how it compares with each allotment.</p></div></div>
+    <div class="page-head"><div><p class="overline">Details</p><h1 class="page-heading">Fund sources</h1><p>What was released under MOOE 2025 and MOOE 2026, by program.</p></div></div>
     <div id="fundsBody"></div>
   </section>
   <section class="page" data-page="about" hidden>
@@ -826,7 +826,7 @@ function renderOverview() {
   if (a.sources.length) {
     const tot = sum(a.sources, x => x.amount), top = a.sources.slice().sort((x, y) => y.amount - x.amount)[0];
     s.push(slide("sources", no++, "Fund sources", `${esc(srcName(top.name))} carries ${pct(top.amount, tot)} of the funds released`,
-      "Released amounts by the fund each request was charged to" + (d.allotments.length ? ", against each MOOE allotment." : "."),
+      "Released amounts by the fund each request was charged to.",
       `<div class="grid g2">${a.sources.map(srcCard).join("")}</div>`, ["#/funds", "See fund source details"]));
   }
 
@@ -890,12 +890,9 @@ function renderOverview() {
   $("#slides").innerHTML = s.join("");
 }
 function srcCard(x) {
-  const al = state.data.allotments.find(z => z.funded_under === x.name);
   return `<div class="card">
     <div class="fs-name"><h3 class="card-heading">${esc(srcName(x.name))}</h3><span class="tag">${int(x.requests)} requests funded</span></div>
     <p class="label">Released</p><p class="fs-amt">${cnt(x.amount, "peso", "src-" + x.name)}</p><p class="hero-full num">${peso(x.amount)} · ${int(x.projects)} projects</p>
-    ${al ? `<div class="meter" aria-hidden="true"><i style="width:${Math.min(100, 100 * x.amount / al.allotment).toFixed(1)}%"></i></div>
-      <p class="muted" style="font-size:13.5px">${pct(x.amount, al.allotment, 1)} of the ${pesoShort(al.allotment)} ${esc(al.source)} allotment</p>` : ""}
   </div>`;
 }
 function insights(a) {
@@ -905,8 +902,6 @@ function insights(a) {
   if (a.open) out.push(`${int(a.open)} projects worth ${pesoShort(a.openAmt)} are still waiting; on average they were received ${int(a.avgAge)} days ago, the oldest ${int(a.oldest)} days ago.`);
   const reg = a.regions.filter(r => r.requested).sort((x, y) => y.openAmt - x.openAmt)[0];
   if (reg && reg.openAmt) out.push(`${regionName(reg.region)} has the most waiting: ${pesoShort(reg.openAmt)} across ${reg.open} projects.`);
-  const al = state.data.allotments.find(z => z.funded_under === "MOOE - 2026"), s26 = a.sources.find(z => z.name === "MOOE - 2026");
-  if (al && s26) out.push(`Releases under MOOE 2026 for ${P.label} come to ${pct(s26.amount, al.allotment, 1)} of the ${pesoShort(al.allotment)} CY2026 MOOE allotment.`);
   return out;
 }
 function reconNote() {
@@ -1020,10 +1015,9 @@ function renderFunds() {
   $("#fundsBody").innerHTML = `
     ${a.sources.length ? `<div class="grid g2" style="margin-bottom:var(--s6)">${a.sources.map(srcCard).join("")}</div>` : empty("Nothing funded yet in this program", "Choose another program above.")}
     <div class="table-wrap" style="margin-bottom:var(--s4)"><table><caption class="sr-only">Releases by fund source and program</caption>
-      <thead><tr><th>Fund source</th>${byProg.map(x => `<th class="r">${x.p}</th>`).join("")}<th class="r">All programs</th>${d.allotments.length ? `<th class="r">Allotment</th><th class="r">Share used</th>` : ""}</tr></thead>
-      <tbody>${names.map(n => { const v = byProg.map(x => (x.a.sources.find(z => z.name === n) || {amount: 0}).amount), t = v.reduce((p, q) => p + q, 0), al = d.allotments.find(z => z.funded_under === n);
-        return `<tr><td>${esc(srcName(n))}</td>${v.map(x => `<td class="r">${x ? peso(x) : "—"}</td>`).join("")}<td class="r"><b>${peso(t)}</b></td>${d.allotments.length ? `<td class="r">${al ? peso(al.allotment) : "—"}</td><td class="r">${al ? pct(t, al.allotment, 1) : "—"}</td>` : ""}</tr>`; }).join("")}</tbody></table></div>
-    ${d.allotments.length ? `<p class="muted" style="font-size:13.5px">Allotments come from the Automated Funding Database (fund sources tab): ${d.allotments.map(x => `${esc(x.source)} ${peso(x.allotment)}`).join(", ")}. The share shows what operational-fund releases have used; other MOOE spending is not in this workbook.</p>` : ""}`;
+      <thead><tr><th>Fund source</th>${byProg.map(x => `<th class="r">${x.p}</th>`).join("")}<th class="r">All programs</th></tr></thead>
+      <tbody>${names.map(n => { const v = byProg.map(x => (x.a.sources.find(z => z.name === n) || {amount: 0}).amount), t = v.reduce((p, q) => p + q, 0);
+        return `<tr><td>${esc(srcName(n))}</td>${v.map(x => `<td class="r">${x ? peso(x) : "—"}</td>`).join("")}<td class="r"><b>${peso(t)}</b></td></tr>`; }).join("")}</tbody></table></div>`;
 }
 
 /* ---------------- About page ---------------- */

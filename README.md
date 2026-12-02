@@ -15,10 +15,10 @@ Live page: https://cbotdpwh.github.io/operational-funds-dashboard/
 
 | Page | What it shows |
 |---|---|
-| **Executive summary** | Cover, amount funded vs requested, fund sources (MOOE 2025 / 2026 against allotments), regions, type of funding, status pipeline, monthly intake, the largest requests still waiting, key takeaways. **Present** turns it into full-screen slides (arrow keys, Esc to exit). |
+| **Executive summary** | Cover, amount funded vs requested, fund sources (MOOE 2025 / 2026), regions, type of funding, status pipeline, monthly intake, the largest requests still waiting, key takeaways. **Present** turns it into full-screen slides (arrow keys, Esc to exit). |
 | **Fund requests** | Every project with filters (region, status, type), search, sorting and **Export CSV**. Select a control number for its details. |
 | **Regions** | Requested vs funded per region, funded share and items waiting. |
-| **Fund sources** | Releases by MOOE year and program, and the share of each allotment used. |
+| **Fund sources** | Releases by MOOE year and program. |
 | **About the data** | Report date, last refresh, how every figure is calculated, and a check against the workbook's own Requests tab. |
 
 The **DbA + OKB / DbA / OKB / Other** tabs at the top switch every page at once.
@@ -55,7 +55,6 @@ Funding Status.xlsx (Google Drive) ──► GitHub Actions ──► scripts/bu
 | Secret | What to put | Needed? |
 |---|---|---|
 | `FILE_ID` | The workbook's ID: the code between `/d/` and `/edit` in its link | Yes |
-| `SHEET_ID` | The Automated Funding Database sheet ID, for the MOOE allotments | Optional |
 | `GCP_SA_KEY` | A service account's JSON key, if the workbook stays private | Optional |
 
 The workbook must be shared as **Anyone with the link can view**, or with the service
@@ -72,7 +71,7 @@ fresh on GitHub and never committed.
 | I want to… | Edit |
 |---|---|
 | Refresh times | `.github/workflows/refresh.yml` (cron is UTC = Philippine time − 8 h) |
-| Tab names, privacy list, allotment source | `dashboard.config.json` |
+| Tab names, privacy list | `dashboard.config.json` |
 | How a status is grouped or a figure is calculated | `scripts/build_data.py` (`stage_of`, `reconcile`) |
 | Colours, layout, wording, motion | `index.html` (DPWH tokens and motion values at the top) |
 

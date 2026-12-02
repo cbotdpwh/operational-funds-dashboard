@@ -46,7 +46,6 @@ jobs:
         env:
           # Read from Secrets first, then from Variables, so either tab works.
           FILE_ID: ${{ secrets.FILE_ID || vars.FILE_ID }}         # the workbook in Google Drive (ID or full link)
-          SHEET_ID: ${{ secrets.SHEET_ID || vars.SHEET_ID }}      # optional: Automated Funding Database, for MOOE allotments
           GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}                   # optional: service account instead of a shared link
         run: python scripts/build_data.py --out site/data/dashboard.json
 

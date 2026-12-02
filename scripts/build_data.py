@@ -18,7 +18,6 @@ Usage:
   python scripts/build_data.py --xlsx "Funding Status.xlsx" --out data/dashboard.json
 """
 import argparse
-import csv
 import datetime as dt
 import io
 import json
@@ -110,23 +109,6 @@ def download_service_account(file_id, key_json):
     r.raise_for_status()
     return r.content
 
-
-def fetch_allotments(sheet_id):
-    cfg = CONFIG.get("allotments", {})
-    if not cfg.get("enabled") or not sheet_id:
-        return []
-    url = f"https://docs.google.com/spreadsheets/d/{sheet_id}/export?format=csv&gid={cfg['gid']}"
-    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as resp:
-        body = resp.read().decode("utf-8-sig")
-    if body.lstrip().lower().startswith("<!doctype html"):
-        raise RuntimeError("allotment sheet is not shared by link")
-    out = []
-    for row in csv.DictReader(io.StringIO(body)):
-        name = (row.get("source_description") or "").strip()
-        amount = num(row.get("total_allotment"))
-        if name and amount:
-            out.append({"source": name, "funded_under": cfg.get("map", {}).get(name, name), "allotment": amount})
-    return out
 
 
 # --------------------------------------------------------------------------- #
@@ -341,11 +323,6 @@ def main():
         notes.append({"tone": "warning", "title": "Some totals differ from the workbook's Requests tab",
                       "text": f"Check: {bad}. The dashboard counts every row of the File tab; the Requests tab may be using an older range."})
 
-    allotments = []
-    try:
-        allotments = fetch_allotments(clean_id(os.environ.get("SHEET_ID", "")))
-    except Exception as exc:
-        notes.append({"tone": "info", "title": "MOOE allotments not loaded", "text": str(exc)[:200]})
 
     unclassified = sum(1 for x in records if x["program"] == "Other")
     if unclassified:
@@ -367,7 +344,6 @@ def main():
             "stages": [{"stage": k, "tone": v[0], "order": v[1], "open": v[2]} for k, v in STAGES.items()],
         },
         "records": records,
-        "allotments": allotments,
         "reconciliation": checks,
         "notes": notes,
     }

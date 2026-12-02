@@ -1,5 +1,5 @@
 {
-  "_readme": "Settings for the dashboard refresh. File and sheet IDs are NOT stored here: they live in the repository secrets FILE_ID and SHEET_ID so the links are never public.",
+  "_readme": "Settings for the dashboard refresh. The workbook's ID is NOT stored here on purpose: it lives in the repository secret FILE_ID so the link is never public.",
   "dashboard_title": "Operational Funds Status",
   "organization": "Department of Public Works and Highways",
   "timezone": "Asia/Manila",
@@ -10,14 +10,17 @@
     "log_tab": "File",
     "summary_tab": "Requests"
   },
-  "allotments": {
-    "_note": "Optional. MOOE allotments read from the Automated Funding Database (secret SHEET_ID), tab CHOICES_FUND_SOURCE. Set enabled to false to hide the comparison.",
-    "enabled": true,
-    "gid": 36286024,
-    "map": {"CY2025-MOOE": "MOOE - 2025", "CY2026-MOOE": "MOOE - 2026"}
-  },
   "privacy": {
     "_note": "Columns that are never copied to the public page.",
-    "never_publish": ["Subject", "Received from", "REMARKS", "Linked Evaluated Document", "Liquidation Report", "Task for", "Support DPCN", "Time Received"]
+    "never_publish": [
+      "Subject",
+      "Received from",
+      "REMARKS",
+      "Linked Evaluated Document",
+      "Liquidation Report",
+      "Task for",
+      "Support DPCN",
+      "Time Received"
+    ]
   }
 }
