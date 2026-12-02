@@ -20,6 +20,13 @@ takeaways), and every slide links to a detail page for anyone who wants to dig i
 | **Offices & coverage** | 206 implementing offices by region, location counts and the item catalog. |
 | **About the data** | Last refresh, tabs read, how each figure is calculated, and data notes. |
 
+**Motion.** The cover enters once (the seal settles, the title rises line by line, the road
+wipes in); charts grow from their baseline and key figures count up when a page opens or a slide is
+shown; buttons step and press, links draw their underline, the Live/Sample pill slides. Timings and
+easings are adapted from [tasteskill](https://github.com/Leonxlnx/taste-skill)'s motion layer (MIT):
+150 ms hover in, 120 ms out, no bounce, transform and opacity only. Anyone who turns on
+*Reduce motion* in their device settings sees every figure in its final state with no movement.
+
 **Sample preview** (top-right switch) shows the dashboard filled with clearly
 labelled `SAMPLE-####` records, so people can see what it will look like once
 requests are encoded. It always opens on **Live data**.

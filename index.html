@@ -137,7 +137,6 @@ main{margin-left:var(--sidebar);padding:var(--s8);min-height:calc(100vh - var(--
 .slide-sub{color:var(--muted);margin-top:var(--s2);font-size:16px;max-width:72ch}
 .slide-foot{margin-top:var(--s6);display:flex;justify-content:flex-end}
 .more{display:inline-flex;align-items:center;gap:6px;font:600 14px/1.4 var(--f-body);color:var(--blue-700);text-decoration:none;padding:6px 2px}
-.more:hover{text-decoration:underline}
 .more svg{width:16px;height:16px}
 
 .cover{position:relative;overflow:hidden;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-dialog);box-shadow:var(--shadow-card);padding:var(--s12) var(--s12) var(--s12);min-height:440px;display:flex;flex-direction:column;justify-content:center}
@@ -350,7 +349,108 @@ body.presenting .hud{display:flex;position:fixed;left:50%;bottom:20px;transform:
 .hud .count{font:600 13px/1 var(--f-body);padding:0 8px;font-variant-numeric:tabular-nums;color:rgba(255,255,255,.85)}
 .hud .sep{width:1px;height:20px;background:rgba(255,255,255,.2);margin:0 4px}
 .progress{display:none}
-body.presenting .progress{display:block;position:fixed;left:0;top:0;height:4px;background:var(--orange-500);z-index:70;transition:width .2s}
+body.presenting .progress{display:block;position:fixed;left:0;top:0;width:100%;height:4px;background:var(--orange-500);z-index:70;transform-origin:left center;transform:scaleX(var(--p,0));transition:transform var(--m-slide) var(--m-ease)}
+
+/* ===== Motion layer =====
+   Adapted from tasteskill's motion.md / motion.css (MIT, (c) 2026 Leonxlnx):
+   one UI ease-out, one long soft ease for entrances, never past the mark (no bounce),
+   transform / opacity / clip-path only. Hover moves only for a fine pointer. */
+:root{--m-in:150ms;--m-out:120ms;--m-press:90ms;--m-panel:200ms;--m-close:120ms;--m-slide:240ms;
+  --m-ease:cubic-bezier(.2,.8,.2,1);--m-ease-io:cubic-bezier(.65,0,.35,1);--m-ease-enter:cubic-bezier(.22,1,.36,1)}
+@keyframes m-fade{from{opacity:0}}
+@keyframes m-out{to{opacity:0}}
+@keyframes m-up{from{opacity:0;transform:translateY(12px)}}
+@keyframes m-rise{from{transform:translateY(108%)}}
+@keyframes m-growx{from{transform:scaleX(0)}}
+@keyframes m-growy{from{transform:scaleY(0)}}
+@keyframes m-wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes m-wipe-l{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}
+@keyframes m-settle{from{transform:scale(.94)}}
+@keyframes m-page{from{opacity:0;transform:translateY(8px)}}
+@keyframes m-dlg{from{opacity:0;transform:translateY(8px) scale(.98)}}
+@keyframes m-dlg-out{to{opacity:0;transform:translateY(4px) scale(.99)}}
+@keyframes m-edge{from{transform:scaleY(0)}}
+
+/* Buttons: the fill deepens, the box steps 1px up; a press sinks it 1px at 98.5% */
+.btn{transition:background-color var(--m-out) var(--m-ease),color var(--m-out) var(--m-ease),border-color var(--m-out) var(--m-ease),transform var(--m-press) var(--m-ease)}
+.btn:active{transform:translateY(1px) scale(.985)}
+.icon-btn,.hud button{transition:background-color var(--m-out) var(--m-ease),transform var(--m-press) var(--m-ease)}
+.icon-btn:active,.hud button:active{transform:scale(.94)}
+@media (hover:hover) and (pointer:fine){
+  .btn:hover{transform:translateY(-1px);transition-duration:var(--m-in),var(--m-in),var(--m-in),var(--m-press)}
+  .btn:active{transform:translateY(1px) scale(.985)}
+  .more:hover svg{transform:translateX(3px);transition-duration:var(--m-in)}
+}
+/* "See details" links: an underline draws left to right, the arrow nudges 3px */
+.more{background-image:linear-gradient(currentColor,currentColor);background-repeat:no-repeat;background-size:0% 1px;background-position:right 0 bottom 4px;transition:background-size var(--m-out) var(--m-ease)}
+.more:hover,.more:focus-visible{text-decoration:none;background-size:calc(100% - 26px) 1px;background-position:left 2px bottom 4px;transition-duration:var(--m-in)}
+.more svg{transition:transform var(--m-out) var(--m-ease)}
+.more:focus-visible svg{transform:translateX(3px)}
+/* Quiet colour changes everywhere else */
+.nav a,tbody tr td,.hbar,.col,.seg button,.row-btn,.tag{transition:background-color var(--m-out) var(--m-ease),color var(--m-out) var(--m-ease),text-decoration-color var(--m-out) var(--m-ease)}
+.nav a:hover,.hbar:hover,.col:hover,tbody tr:hover td{transition-duration:var(--m-in)}
+.nav a[aria-current="page"]::before{animation:m-edge var(--m-slide) var(--m-ease-enter)}
+.input,.select{transition:border-color var(--m-out) var(--m-ease),box-shadow var(--m-out) var(--m-ease)}
+.input:hover,.select:hover{border-color:#a9b8cf}
+.input:focus,.select:focus{outline:none;border-color:var(--focus);box-shadow:0 0 0 1px var(--focus),0 0 0 4px rgba(69,105,147,.18);transition-duration:0s}
+/* Live / Sample switch: one pill slides between the two choices */
+.seg{position:relative;isolation:isolate}
+.seg-ind{position:absolute;left:0;top:3px;height:32px;border-radius:6px;background:var(--surface);box-shadow:0 1px 3px rgba(31,49,73,.12);z-index:-1;pointer-events:none;transition:transform var(--m-slide) var(--m-ease-io)}
+.seg-ind.is-jump{transition:none}
+.seg.has-ind button[aria-pressed="true"]{background:transparent;box-shadow:none}
+/* Page changes and the live/sample swap */
+.page.page-in{animation:m-page 320ms var(--m-ease-enter) both}
+main.swapping .page:not([hidden]),main.swapping .sample-banner{opacity:0;transition:opacity var(--m-close) var(--m-ease)}
+.sample-banner:not([hidden]){animation:m-up 320ms var(--m-ease-enter) both}
+.state .spinner{animation:spin 1s linear infinite,m-fade 200ms var(--m-ease) 300ms both}
+.state p{animation:m-fade 200ms var(--m-ease) 300ms both}
+body.nav-open .scrim{animation:m-fade var(--m-panel) var(--m-ease)}
+.sidebar{transition:transform var(--m-panel) var(--m-ease)}
+/* Request details: fades in with a 8px settle, closes in 120ms */
+dialog[open]{animation:m-dlg var(--m-panel) var(--m-ease-enter)}
+dialog[open]::backdrop{animation:m-fade var(--m-panel) var(--m-ease)}
+dialog.closing{animation:m-dlg-out var(--m-close) var(--m-ease) forwards}
+dialog.closing::backdrop{animation:m-out var(--m-close) var(--m-ease) forwards}
+
+/* Cover entrance, once a visit: the seal settles, the title rises line by line out of its mask,
+   the orange rule draws, then the lead, facts and buttons fade up 60ms apart; the road wipes in. ~1.1 s */
+.display-hero .ln{display:block;overflow:clip;padding-bottom:.06em;margin-bottom:-.06em}
+.display-hero .ln>span{display:inline-block}
+.is-entering .cover-seal{animation:m-settle 900ms var(--m-ease-enter) both}
+.is-entering .cover .overline{animation:m-fade 500ms var(--m-ease) both}
+.is-entering .display-hero .ln>span{animation:m-rise 700ms var(--m-ease-enter) both}
+.is-entering .display-hero .ln:nth-child(2)>span{animation-delay:80ms}
+.is-entering .cover .rule{transform-origin:left center;animation:m-growx 520ms var(--m-ease-enter) 380ms both}
+.is-entering .cover .lead{animation:m-up 520ms var(--m-ease-enter) 430ms both}
+.is-entering .cover-meta{animation:m-up 520ms var(--m-ease-enter) 490ms both}
+.is-entering .cover-actions{animation:m-up 520ms var(--m-ease-enter) 550ms both}
+.is-entering .cover-motif{animation:m-wipe-l 1100ms var(--m-ease-enter) both}
+
+/* Data builds: bars grow from their baseline (50ms apart), columns rise, the allotment bar wipes
+   left to right, meters fill, values arrive as their bar lands. Run when a page opens or a slide is shown. */
+.is-building .hbar-fill{transform-origin:left center;animation:m-growx 760ms var(--m-ease-enter) both;animation-delay:calc(var(--d,0ms) + var(--i,0) * 50ms)}
+.is-building .hbar-val{animation:m-fade 320ms var(--m-ease) both;animation-delay:calc(var(--d,0ms) + var(--i,0) * 50ms + 380ms)}
+.is-building .col-bar{transform-origin:center bottom;animation:m-growy 760ms var(--m-ease-enter) both;animation-delay:calc(var(--d,0ms) + var(--i,0) * 40ms)}
+.is-building .col-cap{animation:m-fade 320ms var(--m-ease) both;animation-delay:calc(var(--d,0ms) + 700ms)}
+.is-building .segbar{animation:m-wipe 1000ms var(--m-ease-enter) both;animation-delay:var(--d,0ms)}
+.is-building .meter i{transform-origin:left center;animation:m-growx 900ms var(--m-ease-enter) both;animation-delay:var(--d,0ms)}
+.cnt{display:inline-block}
+/* Presentation: each slide's headline arrives first, then its evidence builds */
+body.presenting .slide{--d:240ms}
+body.presenting .slide.is-building .slide-head>*{animation:m-up 520ms var(--m-ease-enter) both}
+body.presenting .slide.is-building .slide-head>:nth-child(2){animation-delay:60ms}
+body.presenting .slide.is-building .slide-head>:nth-child(3){animation-delay:120ms}
+body.presenting .slide.pending .slide-head>*,body.presenting .slide.pending :is(.hbar-val,.col-cap){opacity:0}
+body.presenting .slide.pending :is(.hbar-fill,.meter i){transform:scaleX(0)}
+body.presenting .slide.pending .col-bar{transform:scaleY(0)}
+body.presenting .slide.pending .segbar{clip-path:inset(0 100% 0 0)}
+@media (prefers-reduced-motion:reduce){
+  .btn:hover,.btn:active,.more:hover svg,.icon-btn:active,.hud button:active{transform:none!important}
+  .btn-primary:active{background:#14223a}
+  body.presenting .slide.pending .slide-head>*,body.presenting .slide.pending :is(.hbar-val,.col-cap){opacity:1}
+  body.presenting .slide.pending :is(.hbar-fill,.meter i,.col-bar){transform:none}
+  body.presenting .slide.pending .segbar{clip-path:none}
+}
 
 /* ===== Responsive ===== */
 @media (max-width:1180px){
@@ -360,7 +460,7 @@ body.presenting .progress{display:block;position:fixed;left:0;top:0;height:4px;b
 }
 @media (max-width:1024px){
   .menu-btn{display:inline-flex}
-  .sidebar{transform:translateX(-100%);transition:transform .2s;box-shadow:var(--shadow-dialog);width:min(300px,86vw)}
+  .sidebar{transform:translateX(-100%);box-shadow:var(--shadow-dialog);width:min(300px,86vw)}
   body.nav-open .sidebar{transform:none}
   body.nav-open .scrim{display:block;position:fixed;inset:var(--topbar) 0 0 0;background:rgba(39,38,60,.4);z-index:24}
   main{margin-left:0;padding:var(--s6)}
@@ -565,6 +665,56 @@ const ICON = {
 };
 const TRAY = '<svg viewBox="0 0 120 120" fill="none" aria-hidden="true"><rect x="8" y="8" width="104" height="104" rx="22" fill="#f0f4fc"/><path d="M30 66h18l5 9h14l5-9h18v20a4 4 0 0 1-4 4H34a4 4 0 0 1-4-4z" stroke="#243954" stroke-width="3" stroke-linejoin="round"/><path d="M30 66l9-24h42l9 24" stroke="#243954" stroke-width="3" stroke-linejoin="round"/><path d="M48 50h24M51 58h18" stroke="#6c8db8" stroke-width="3" stroke-linecap="round"/><circle cx="88" cy="32" r="6" fill="#ed3406"/></svg>';
 
+/* ---------------- Motion helpers (see the Motion layer in the CSS) ---------------- */
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)");
+const motionOn = () => !REDUCED.matches;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const FMT = {peso: pesoShort, int: v => int(Math.round(v)), pct: v => Math.round(v) + "%"};
+const cnt = (v, f) => `<span class="cnt" data-count="${Number(v) || 0}" data-fmt="${f}">${FMT[f](Number(v) || 0)}</span>`;
+function countUp(el, dur = 1000) {
+  const v = Number(el.dataset.count) || 0, fmt = FMT[el.dataset.fmt] || String, last = fmt(v);
+  cancelAnimationFrame(el._raf);
+  if (!v || !motionOn()) { el.textContent = last; return; }
+  const t0 = performance.now();
+  const step = now => {
+    const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 4);
+    el.textContent = p < 1 ? fmt(v * e) : last;
+    if (p < 1) el._raf = requestAnimationFrame(step);
+  };
+  el.textContent = fmt(0); el._raf = requestAnimationFrame(step);
+}
+function build(host, delay = 0) {
+  if (!host) return;
+  clearTimeout(host._bt); host.classList.remove("is-building", "pending");
+  if (!motionOn()) return;
+  void host.offsetWidth;
+  host.classList.add("is-building");
+  $$("[data-count]", host).forEach(el => { clearTimeout(el._ct); el._ct = setTimeout(() => countUp(el), delay); });
+  host._bt = setTimeout(() => host.classList.remove("is-building"), 2400 + delay);
+}
+function enterCover() {
+  const c = $("#s-cover"); if (!c || !motionOn()) return;
+  c.classList.remove("is-entering", "pending"); void c.offsetWidth; c.classList.add("is-entering");
+  clearTimeout(c._et); c._et = setTimeout(() => c.classList.remove("is-entering"), 1700);
+}
+function placeSeg(jump) {
+  $$(".seg").forEach(seg => {
+    let ind = $(".seg-ind", seg), first = false;
+    if (!ind) { ind = document.createElement("span"); ind.className = "seg-ind"; ind.setAttribute("aria-hidden", "true"); seg.prepend(ind); seg.classList.add("has-ind"); first = true; }
+    const on = $('button[aria-pressed="true"]', seg); if (!on || !on.offsetWidth) return;
+    const snap = jump || first || !motionOn();
+    if (snap) ind.classList.add("is-jump");
+    ind.style.width = on.offsetWidth + "px"; ind.style.transform = `translateX(${on.offsetLeft}px)`;
+    if (snap) { void ind.offsetWidth; ind.classList.remove("is-jump"); }
+  });
+}
+function closeDlg() {
+  const d = $("#detail"); if (!d.open || d.classList.contains("closing")) return;
+  if (!motionOn()) { d.close(); return; }
+  d.classList.add("closing");
+  setTimeout(() => { d.classList.remove("closing"); d.close(); }, 120);
+}
+
 const state = {mode: "live", data: null, cache: {}, req: {q: "", purpose: "", status: "", sort: "received", dir: -1, limit: 50}};
 
 /* ---------------- Data loading ---------------- */
@@ -580,8 +730,13 @@ async function load(mode) {
   renderAll();
 }
 async function setMode(mode) {
+  const main = $("#main"), swap = !!state.data && mode !== state.mode && motionOn();
+  $$(".seg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
+  placeSeg();
+  if (swap) { main.classList.add("swapping"); await sleep(130); }
   try { await load(mode); }
-  catch (e) { showError(e); return; }
+  catch (e) { main.classList.remove("swapping"); showError(e); return; }
+  main.classList.remove("swapping");
   const url = new URL(location.href);
   if (mode === "sample") url.searchParams.set("sample", "1"); else url.searchParams.delete("sample");
   history.replaceState(null, "", url);
@@ -607,14 +762,15 @@ function renderChrome() {
     txt.innerHTML = `${stale ? "Data may be out of date · " : ""}<span class="txt-long">Updated </span>${esc(fmtStamp(m.generated_at))}`;
   }
   $("#sideSchedule").textContent = "Refresh: " + (m.refresh_schedule || "scheduled");
+  requestAnimationFrame(() => placeSeg());
 }
 
 /* ---------------- Chart helpers ---------------- */
 function hbars(rows, opt = {}) {
   const max = opt.max || Math.max(0, ...rows.map(r => r.value)) || 1;
   const vars = `${opt.lw ? `--lw:${opt.lw};` : ""}${opt.rs ? `--rs:${opt.rs};` : ""}`;
-  return `<div class="hbars" role="list" style="${vars}">${rows.map(r => `
-    <div class="hbar" role="listitem" tabindex="0" data-tt="${tt(...r.tip)}" aria-label="${esc(r.aria || r.tip.join(", "))}">
+  return `<div class="hbars" role="list" style="${vars}">${rows.map((r, idx) => `
+    <div class="hbar" role="listitem" tabindex="0" style="--i:${idx}" data-tt="${tt(...r.tip)}" aria-label="${esc(r.aria || r.tip.join(", "))}">
       <div class="hbar-label">${r.labelHtml || esc(r.label)}</div>
       <div class="hbar-track"><div class="hbar-fill" style="--p:${Math.max(r.value / max, 0).toFixed(4)};background:${r.color || "var(--navy-900)"}"></div><span class="hbar-val">${r.display}</span></div>
     </div>`).join("")}</div>`;
@@ -630,7 +786,7 @@ function columns(points, opt) {
   const peak = points.reduce((a, p, i) => p.value > points[a].value ? i : a, 0);
   const grid = ticks.map(t => `<div style="top:${(1 - t / max) * 100}%"><span>${opt.tick(t)}</span></div>`).join("");
   const cols = points.map((p, i) => `
-    <div class="col" tabindex="0" data-tt="${tt(...p.tip)}" aria-label="${esc(p.tip.join(", "))}">
+    <div class="col" tabindex="0" style="--i:${i}" data-tt="${tt(...p.tip)}" aria-label="${esc(p.tip.join(", "))}">
       <div class="col-plot">${(i === peak || i === points.length - 1) && p.value ? `<span class="col-cap">${opt.cap(p.value)}</span>` : ""}<div class="col-bar" style="height:${(p.value / max) * 100}%"></div></div>
       <div class="col-x">${esc(p.label)}${p.yr ? `<span class="yr">&nbsp;${esc(p.yr)}</span>` : ""}</div>
     </div>`).join("");
@@ -672,7 +828,7 @@ function renderOverview() {
       <div class="cover-inner">
         <img class="cover-seal" src="assets/dpwh-logo.png" alt="Department of Public Works and Highways seal" width="120" height="120">
         <p class="overline">Department of Public Works and Highways</p>
-        <h1 class="display-hero">Funding status<br>dashboard</h1>
+        <h1 class="display-hero" aria-label="Funding status dashboard"><span class="ln" aria-hidden="true"><span>Funding status</span></span><span class="ln" aria-hidden="true"><span>dashboard</span></span></h1>
         <span class="rule" aria-hidden="true"></span>
         <p class="lead">Executive summary of MOOE fund sources, funding requests and documentary readiness, drawn from the Automated Funding Database.</p>
         <div class="cover-meta">
@@ -701,14 +857,14 @@ function renderOverview() {
     `Combined allotment of the ${d.fund_sources.length} MOOE fund sources against what has been requested and evaluated.`,
     `<div class="glance">
       <div class="card hero-card">
-        <div><p class="label">Remaining balance</p><p class="hero-fig">${pesoShort(t.remaining)}</p><p class="hero-full num">${peso(t.remaining)}</p></div>
+        <div><p class="label">Remaining balance</p><p class="hero-fig">${cnt(t.remaining, "peso")}</p><p class="hero-full num">${peso(t.remaining)}</p></div>
         <p class="muted" style="font-size:14px">${pct(t.remaining, t.allotment, 1)} of the combined allotment. Remaining = total allotment − evaluated amount (rejected requests excluded).</p>
       </div>
       <div class="kpis">
-        ${kpi(ICON.wallet, "Total allotment", pesoShort(t.allotment), peso(t.allotment))}
-        ${kpi(ICON.inbox, "Amount requested", pesoShort(t.requested), `${int(t.requests)} request${t.requests === 1 ? "" : "s"} received`)}
-        ${kpi(ICON.scale, "Amount evaluated", pesoShort(t.evaluated), `${int(t.evaluated_requests)} request${t.evaluated_requests === 1 ? "" : "s"} evaluated`)}
-        ${kpi(ICON.check, "Approved or released", pesoShort(t.approved), `${pesoShort(t.released)} already released`)}
+        ${kpi(ICON.wallet, "Total allotment", cnt(t.allotment, "peso"), peso(t.allotment))}
+        ${kpi(ICON.inbox, "Amount requested", cnt(t.requested, "peso"), `${int(t.requests)} request${t.requests === 1 ? "" : "s"} received`)}
+        ${kpi(ICON.scale, "Amount evaluated", cnt(t.evaluated, "peso"), `${int(t.evaluated_requests)} request${t.evaluated_requests === 1 ? "" : "s"} evaluated`)}
+        ${kpi(ICON.check, "Approved or released", cnt(t.approved, "peso"), `${pesoShort(t.released)} already released`)}
       </div>
     </div>
     <div class="card" style="margin-top:var(--s6)">
@@ -776,7 +932,7 @@ function renderOverview() {
       `${pct(t.checklist_done, t.checklist_checked)} of checked requirements are on file`,
       `${int(t.complete_requests)} of ${int(t.requests)} requests have every required document.`,
       `<div class="grid g2" style="align-items:start">
-        <div class="card hero-card"><div><p class="label">Requirements accomplished</p><p class="ready-fig">${pct(t.checklist_done, t.checklist_checked)}</p><p class="hero-full num">${int(t.checklist_done)} of ${int(t.checklist_checked)} checked</p></div>
+        <div class="card hero-card"><div><p class="label">Requirements accomplished</p><p class="ready-fig">${cnt(100 * t.checklist_done / t.checklist_checked, "pct")}</p><p class="hero-full num">${int(t.checklist_done)} of ${int(t.checklist_checked)} checked</p></div>
           <div><div class="meter"><i style="width:${pct(t.checklist_done, t.checklist_checked, 1)}"></i></div><p class="muted" style="font-size:13.5px">${int(t.complete_requests)} requests fully complete</p></div></div>
         <div class="card"><div class="card-head"><h3 class="card-heading">Most often missing</h3><p>requests missing the document</p></div>
           ${d.most_missing.length ? hbars(d.most_missing.slice(0, 5).map(x => ({value: x.missing, label: x.name, color: TONE_COLOR.warning,
@@ -810,7 +966,7 @@ function fsCard(f) {
   return `<div class="card">
     <div class="fs-name"><h3 class="card-heading">${esc(f.name)}</h3><span class="tag">${pct(f.allotment, d.totals.allotment)} of total</span></div>
     <p class="label">Total allotment</p>
-    <p class="fs-amt">${pesoShort(f.allotment)}</p>
+    <p class="fs-amt">${cnt(f.allotment, "peso")}</p>
     <p class="hero-full num">${peso(f.allotment)}</p>
     ${linked ? `<div class="meter" title="Evaluated share"><i style="width:${pct(f.evaluated, f.allotment, 1)}"></i></div>
       <p class="muted num" style="font-size:13.5px">${pesoShort(f.evaluated)} evaluated · ${pesoShort(f.remaining)} remaining · ${int(f.requests)} requests</p>`
@@ -967,10 +1123,10 @@ function renderCoverage() {
   const maxR = Math.max(...o.by_region.map(r => r.count), 1);
   $("#coverageBody").innerHTML = `
     <div class="grid g4" style="margin-bottom:var(--s6)">
-      ${kpi("", "Implementing offices", int(o.count), `${o.by_region.length} regions`)}
-      ${kpi("", "Provinces", int(l.provinces), `${int(l.regions)} regions in the location list`)}
-      ${kpi("", "Cities and municipalities", int(l.cities), "taggable locations")}
-      ${kpi("", "Barangays", int(l.barangays), "taggable locations")}
+      ${kpi("", "Implementing offices", cnt(o.count, "int"), `${o.by_region.length} regions`)}
+      ${kpi("", "Provinces", cnt(l.provinces, "int"), `${int(l.regions)} regions in the location list`)}
+      ${kpi("", "Cities and municipalities", cnt(l.cities, "int"), "taggable locations")}
+      ${kpi("", "Barangays", cnt(l.barangays, "int"), "taggable locations")}
     </div>
     <div class="grid g2" style="margin-bottom:var(--s6);align-items:start">
       <div class="card"><div class="card-head"><h2 class="card-heading">Offices per region</h2><p>regional + district engineering offices</p></div>
@@ -1035,8 +1191,14 @@ function route() {
   $$("[data-nav]").forEach(a => a.dataset.nav === page ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   document.title = `${TITLES[page]} · Funding Status Dashboard · DPWH`;
   closeNav();
-  if (!document.body.classList.contains("presenting")) window.scrollTo(0, 0);
   requestAnimationFrame(fitSegLabels);
+  if (document.body.classList.contains("presenting")) return;
+  window.scrollTo(0, 0);
+  const pg = $(`.page[data-page="${page}"]`);
+  pg.classList.remove("page-in");
+  if (motionOn()) { void pg.offsetWidth; pg.classList.add("page-in"); }
+  build(pg);
+  if (page === "overview" && !state.entered) { state.entered = true; enterCover(); }
 }
 function renderAll() {
   $("#loading").hidden = true;
@@ -1047,32 +1209,41 @@ function renderAll() {
 
 /* ---------------- Navigation drawer ---------------- */
 function closeNav() { document.body.classList.remove("nav-open"); $("#menuBtn").setAttribute("aria-expanded", "false"); }
-$("#menuBtn").addEventListener("click", () => { const open = document.body.classList.toggle("nav-open"); $("#menuBtn").setAttribute("aria-expanded", String(open)); });
+$("#menuBtn").addEventListener("click", () => { const open = document.body.classList.toggle("nav-open"); $("#menuBtn").setAttribute("aria-expanded", String(open)); if (open) requestAnimationFrame(() => placeSeg(true)); });
 $("#scrim").addEventListener("click", closeNav);
 
 /* ---------------- Presentation mode ---------------- */
 let slideEls = [], current = 0, observer = null;
+let shownSlide = -1;
+function showSlide(i) {
+  if (i === shownSlide) return;
+  shownSlide = i;
+  const el = slideEls[i]; if (!el) return;
+  if (el.id === "s-cover") enterCover(); else build(el, 240);
+}
 function setupSlides() {
-  slideEls = $$("#slides .slide");
+  slideEls = $$("#slides .slide"); shownSlide = -1;
+  if (motionOn()) slideEls.forEach((s, i) => { if (i !== current) s.classList.add("pending"); });
   observer && observer.disconnect();
-  observer = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { current = slideEls.indexOf(e.target); updateHud(); } }), {threshold: .55});
+  observer = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { current = slideEls.indexOf(e.target); updateHud(); showSlide(current); } }), {threshold: .5});
   slideEls.forEach(s => observer.observe(s));
-  updateHud();
+  updateHud(); showSlide(current);
 }
 function updateHud() {
   $("#hudCount").textContent = `${current + 1} / ${slideEls.length}`;
-  $("#progress").style.width = `${((current + 1) / slideEls.length) * 100}%`;
+  $("#progress").style.setProperty("--p", ((current + 1) / slideEls.length).toFixed(4));
 }
 function go(i) { current = Math.max(0, Math.min(slideEls.length - 1, i)); slideEls[current].scrollIntoView({behavior: "smooth"}); updateHud(); }
 function startPresenting() {
   if (location.hash && !location.hash.startsWith("#/overview")) location.hash = "#/overview";
   document.documentElement.classList.add("presenting"); document.body.classList.add("presenting");
-  closeNav(); setupSlides(); current = 0; window.scrollTo(0, 0); updateHud();
+  closeNav(); current = 0; window.scrollTo(0, 0); setupSlides();
   if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
 }
 function stopPresenting() {
   document.documentElement.classList.remove("presenting"); document.body.classList.remove("presenting");
   observer && observer.disconnect();
+  slideEls.forEach(s => s.classList.remove("pending", "is-building"));
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   route();
 }
@@ -1097,12 +1268,13 @@ document.addEventListener("click", e => {
   if (e.target.closest("[data-action=present]")) { startPresenting(); return; }
   const open = e.target.closest("[data-open]");
   if (open) { openRequest(open.dataset.open); return; }
-  if (e.target.closest("[data-close]") || e.target === $("#detail")) { $("#detail").close(); return; }
+  if (e.target.closest("[data-close]") || e.target === $("#detail")) { closeDlg(); return; }
   const link = e.target.closest('a[href^="#/"]');
   if (link && document.body.classList.contains("presenting")) stopPresenting();
 });
 window.addEventListener("hashchange", route);
-window.addEventListener("resize", () => requestAnimationFrame(fitSegLabels));
+$("#detail").addEventListener("cancel", e => { e.preventDefault(); closeDlg(); });
+window.addEventListener("resize", () => requestAnimationFrame(() => { fitSegLabels(); placeSeg(true); }));
 
 /* ---------------- Tooltip (hover + keyboard focus) ---------------- */
 const tip = $("#tip");
