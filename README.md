@@ -60,7 +60,7 @@ Google Sheet ──(scheduled)──► GitHub Actions ──► scripts/build_d
    Settings → Pages → *Build and deployment* → Source: **GitHub Actions**.
 3. **Run it once.** Actions → *Refresh dashboard* → *Run workflow*.
    When the green check appears, the link is shown on the run page
-   (usually `https://<your-account>.github.io/automated-funding-dashboard/`).
+   (usually `https://cbotdpwh.github.io/operational-funds-dashboard/`).
 
 ### Recommended: lock down the sheet
 
