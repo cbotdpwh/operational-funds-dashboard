@@ -1,17 +1,17 @@
 # Refresh dashboard
-# Like a delivery truck on a timetable: at each scheduled time it picks up the
-# latest figures from the Google Sheet, rebuilds the summary and drops the
-# updated page on GitHub Pages. You can also send the truck out right away
-# with "Run workflow" on the Actions tab.
+# Like a delivery truck on a timetable: at each scheduled time it fetches the
+# latest Funding Status workbook from Google Drive, rebuilds the summary and
+# drops the updated page on GitHub Pages. "Run workflow" on the Actions tab
+# sends it out right away.
 name: Refresh dashboard
 
 on:
   schedule:
     - cron: "5 23 * * *"     # 07:05 AM Philippine time, every day (cron runs in UTC)
     - cron: "5 0-9 * * 1-5"  # 08:05 AM to 05:05 PM Philippine time, Monday to Friday
-  workflow_dispatch: {}       # "Run workflow" button
+  workflow_dispatch: {}
   push:
-    branches: [main]          # rebuild whenever the page or script changes
+    branches: [main]
 
 permissions:
   contents: read
@@ -34,21 +34,20 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install the Google sign-in helper (used only if GCP_SA_KEY is set)
-        run: pip install --quiet google-auth requests
+      - name: Install the spreadsheet reader
+        run: pip install --quiet openpyxl google-auth requests
 
-      - name: Pull the latest figures from the Google Sheet
+      - name: Pull the latest figures from the Funding Status workbook
         env:
-          SHEET_ID: ${{ secrets.SHEET_ID }}
-          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+          FILE_ID: ${{ secrets.FILE_ID }}        # the workbook in Google Drive
+          SHEET_ID: ${{ secrets.SHEET_ID }}      # optional: Automated Funding Database, for MOOE allotments
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}  # optional: service account instead of a shared link
         run: python scripts/build_data.py --out site/data/dashboard.json
 
       - name: Assemble the website
         run: |
           cp index.html site/
           cp -r assets site/
-          cp data/sample.json site/data/
-          touch site/.nojekyll
 
       - name: Package the website for GitHub Pages
         uses: actions/upload-pages-artifact@v3

@@ -1,28 +1,23 @@
 {
-  "_readme": "Settings for the dashboard refresh. The Google Sheet ID is NOT stored here on purpose: it lives in the repository secret SHEET_ID so the sheet link is never public.",
-  "dashboard_title": "Funding Status Dashboard",
+  "_readme": "Settings for the dashboard refresh. File and sheet IDs are NOT stored here: they live in the repository secrets FILE_ID and SHEET_ID so the links are never public.",
+  "dashboard_title": "Operational Funds Status",
   "organization": "Department of Public Works and Highways",
   "timezone": "Asia/Manila",
   "stale_after_hours": 30,
   "refresh_schedule_text": "Daily at 7:05 AM, and hourly from 8:05 AM to 5:05 PM on weekdays (Philippine time)",
-  "tabs": {
-    "CHOICES_FUND_SOURCE": 36286024,
-    "REQUESTS": 1146689557,
-    "EVALUATION": 41605863,
-    "EVALUATION_ITEMS": 1399584844,
-    "FUNDING_STATUS_HISTORY": 2002356733,
-    "CHECKLIST_ELEMENTS": 507082106,
-    "CHECKLIST_STATUS": 516145752,
-    "FUNDING_DOCUMENTS": 782283883,
-    "ITEM_CATALOG": 71730603,
-    "OFFICE_REF": 903709624,
-    "LOCATION_REF": 0,
-    "CHOICES": 1959310363
+  "workbook": {
+    "_note": "Funding Status.xlsx in Google Drive (secret FILE_ID). Tab names and header names are matched by text, so moving columns is fine.",
+    "log_tab": "File",
+    "summary_tab": "Requests"
   },
-  "required_tabs": ["CHOICES_FUND_SOURCE", "REQUESTS", "EVALUATION"],
+  "allotments": {
+    "_note": "Optional. MOOE allotments read from the Automated Funding Database (secret SHEET_ID), tab CHOICES_FUND_SOURCE. Set enabled to false to hide the comparison.",
+    "enabled": true,
+    "gid": 36286024,
+    "map": {"CY2025-MOOE": "MOOE - 2025", "CY2026-MOOE": "MOOE - 2026"}
+  },
   "privacy": {
-    "_note": "These columns are never copied into the public dashboard data.",
-    "publish_document_links": false,
-    "publish_evaluation_remarks": false
+    "_note": "Columns that are never copied to the public page.",
+    "never_publish": ["Subject", "Received from", "REMARKS", "Linked Evaluated Document", "Liquidation Report", "Task for", "Support DPCN", "Time Received"]
   }
 }
