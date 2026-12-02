@@ -183,6 +183,7 @@ main{margin-left:var(--sidebar);padding:0 var(--s8) var(--s8);min-height:calc(10
 .kpi .label svg{width:16px;height:16px;color:var(--blue-700)}
 .kpi-value{font:700 30px/1.15 var(--f-body);color:var(--navy-900)}
 .kpi-sub{font-size:13px;color:var(--muted);margin-top:2px}
+.kpi-of{font:600 18px/1 var(--f-body);color:var(--muted);margin-left:8px;letter-spacing:0}
 .cnt{display:inline-block}
 
 /* ---------- Charts ---------- */
@@ -225,6 +226,24 @@ main{margin-left:var(--sidebar);padding:0 var(--s8) var(--s8);min-height:calc(10
 .meter i{display:block;height:100%;border-radius:999px;background:var(--navy-900)}
 .fs-amt{font:700 34px/1.1 var(--f-body);color:var(--navy-900)}
 .fs-name{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);margin-bottom:var(--s4)}
+
+/* Regional summary: four facts beside one compact chart */
+.reg-sum{display:flex;flex-direction:column;gap:var(--s4)}
+.reg-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s4)}
+.reg-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--s8)}
+.fact{padding:var(--s4) var(--s6);display:flex;flex-direction:column;justify-content:center;border-left:4px solid var(--navy-900)}
+.fact-warning{border-left-color:#c98a1a}
+.fact .label{margin-bottom:2px}
+.fact-region{font:700 22px/1.2 var(--f-body);color:var(--navy-900)}
+.fact-val{font-size:13.5px;color:var(--muted);margin-top:2px}
+.fact-val b{color:var(--navy-800);font-weight:700;font-size:15px;margin-right:2px;font-variant-numeric:tabular-nums}
+.hbars.compact{gap:0}
+.hbars.compact .hbar{padding:3px 8px;gap:var(--s3)}
+.hbars.compact .hbar-track{height:20px}
+.hbars.compact .bb{height:14px}
+.hbars.compact .bb .f{top:4px;height:6px}
+.hbars.compact .hbar-label{font-size:13.5px;font-weight:500;white-space:nowrap}
+.hbars.compact .hbar-val{font-size:12.5px}
 
 /* Waiting list */
 .waitlist{list-style:none;margin:0;padding:0}
@@ -325,14 +344,10 @@ body.presenting .topbar,body.presenting .sidebar,body.presenting .ctx,body.prese
 body.presenting main{margin:0;padding:0}
 html.presenting{scroll-snap-type:y mandatory}
 body.presenting .page[data-page="overview"]{max-width:none;display:block!important}
-body.presenting .slide{min-height:100vh;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:center;padding:56px max(72px,calc((100vw - 1240px)/2)) 104px;border-top:0}
-body.presenting .display-section{font-size:48px}
-body.presenting .slide-sub{font-size:18px}
-body.presenting .cover{min-height:min(640px,78vh);padding:var(--s12) var(--s16)}
-body.presenting .cover-seal{width:150px;height:150px}
-body.presenting .display-hero{font-size:84px}
+body.presenting .slide{min-height:100vh;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:center;padding:40px max(48px,calc((100vw - 1680px)/2)) 92px;border-top:0}
+body.presenting .slide-in{width:100%}
+body.presenting .cover{min-height:0;padding:var(--s12) var(--s16)}
 body.presenting .cover-actions{display:none}
-body.presenting .hbar-label{font-size:15.5px}
 body.presenting .hud{display:flex;position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:70;align-items:center;gap:4px;padding:6px;border-radius:var(--r-pill);background:var(--navy-950);box-shadow:var(--shadow-dialog);color:#fff}
 .hud>button{all:unset;cursor:pointer;height:36px;min-width:36px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:999px;font:600 13px/1 var(--f-body);transition:background-color var(--m-out) var(--m-ease),transform var(--m-press) var(--m-ease)}
 .hud>button:hover{background:rgba(255,255,255,.12)}
@@ -364,11 +379,28 @@ body.presenting .progress{display:block;position:fixed;left:0;top:0;width:100%;h
 @keyframes m-dlg-out{to{opacity:0;transform:translateY(4px) scale(.99)}}
 @keyframes m-edge{from{transform:scaleY(0)}}
 
+/* Every remaining action eases instead of snapping */
+@keyframes m-row{from{opacity:0;transform:translateY(6px)}}
+@keyframes m-hud{from{opacity:0;transform:translate(-50%,16px)}}
+tbody.rows-in tr{animation:m-row 300ms var(--m-ease-enter) both;animation-delay:calc(min(var(--r,0),14) * 16ms)}
+tbody.rows-in tr.keep{animation:none}
+th button.sort .arr{display:inline-block;transition:transform var(--m-slide) var(--m-ease),opacity var(--m-out) var(--m-ease)}
+th button.sort .arr.desc{transform:rotate(180deg)}
+th button.sort .arr.off{opacity:0;transform:translateY(-3px)}
+.load-more:not([hidden]){animation:m-fade 240ms var(--m-ease) both}
+body.presenting .hud{animation:m-hud 420ms var(--m-ease-enter) both}
+body.pres-in #slides{animation:m-fade 360ms var(--m-ease) both}
+::view-transition-old(root),::view-transition-new(root){animation-duration:360ms;animation-timing-function:cubic-bezier(.22,1,.36,1)}
+.menu-btn svg path{transform-box:fill-box;transform-origin:center;transition:transform var(--m-slide) var(--m-ease),opacity var(--m-out) var(--m-ease)}
+.menu-btn[aria-expanded="true"] .l1{transform:translateY(6px) rotate(45deg)}
+.menu-btn[aria-expanded="true"] .l2{opacity:0;transform:scaleX(.2)}
+.menu-btn[aria-expanded="true"] .l3{transform:translateY(-6px) rotate(-45deg)}
+.fact,.kpi,.hero-card{will-change:auto}
+
 /* Page change and program switch */
 .page.page-in{animation:m-page 320ms var(--m-ease-enter) both}
 .page.swap-in{animation:m-swap 350ms var(--m-ease-enter) both}
 main.swapping .page:not([hidden]){opacity:0;transition:opacity var(--m-close) var(--m-ease)}
-body.nav-open .scrim{animation:m-fade var(--m-panel) var(--m-ease)}
 dialog[open]{animation:m-dlg var(--m-panel) var(--m-ease-enter)}
 dialog[open]::backdrop{animation:m-fade var(--m-panel) var(--m-ease)}
 dialog.closing{animation:m-dlg-out var(--m-close) var(--m-ease) forwards}
@@ -409,7 +441,8 @@ body.presenting .slide.pending .segbar{clip-path:inset(0 100% 0 0)}
   .menu-btn{display:inline-flex}
   .sidebar{transform:translateX(-100%);box-shadow:var(--shadow-dialog);width:min(300px,86vw)}
   body.nav-open .sidebar{transform:none}
-  body.nav-open .scrim{display:block;position:fixed;inset:var(--topbar) 0 0 0;background:rgba(39,38,60,.4);z-index:34}
+  .scrim{display:block;position:fixed;inset:var(--topbar) 0 0 0;background:rgba(39,38,60,.4);z-index:34;opacity:0;pointer-events:none;transition:opacity var(--m-panel) var(--m-ease)}
+  body.nav-open .scrim{opacity:1;pointer-events:auto}
   main{margin-left:0;padding:0 var(--s6) var(--s6)}
   .ctx{margin:0 calc(-1 * var(--s6)) var(--s6);padding:var(--s3) var(--s6)}
   .topbar{padding:0 var(--s4)}
@@ -445,6 +478,11 @@ body.presenting .slide.pending .segbar{clip-path:inset(0 100% 0 0)}
   .col-x .yr{display:none}
   .field{min-width:100%}
   .waitlist li{grid-template-columns:24px minmax(0,1fr) auto}
+  .reg-facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3)}
+  .reg-cols{grid-template-columns:1fr}
+  .fact{padding:var(--s3)}
+  .fact-region{font-size:17px}
+  .hbars.compact .hbar{grid-template-columns:var(--lw) minmax(0,1fr)}
   .waitlist .age{grid-column:2/4}
   .hide-sm{display:none}
 }
@@ -471,7 +509,7 @@ body.presenting .slide.pending .segbar{clip-path:inset(0 100% 0 0)}
 
 <header class="topbar">
   <button class="menu-btn" id="menuBtn" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path class="l1" d="M4 6h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 18h16"/></svg>
   </button>
   <a class="brand" href="#/overview" aria-label="Operational Funds Status, home">
     <img src="assets/dpwh-seal-80.png" alt="" width="40" height="40">
@@ -596,7 +634,7 @@ const REDUCED = matchMedia("(prefers-reduced-motion: reduce)");
 const motionOn = () => !REDUCED.matches;
 const FINE = matchMedia("(hover: hover) and (pointer: fine)");
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const FMT = {peso: pesoShort, int: v => int(v), pct: v => (Math.round(v * 10) / 10).toFixed(1) + "%"};
+const FMT = {peso: pesoShort, pesoFull: peso, int: v => int(v), pct: v => (Math.round(v * 10) / 10).toFixed(1) + "%"};
 const cnt = (v, f, key) => `<span class="cnt" data-count="${Number(v) || 0}" data-fmt="${f}" data-key="${esc(key || "")}">${FMT[f](Number(v) || 0)}</span>`;
 function countUp(el, delay = 0) {
   const to = Number(el.dataset.count) || 0, fmt = FMT[el.dataset.fmt] || String, key = el.dataset.key;
@@ -737,15 +775,17 @@ function hbars(items, opt = {}) {
     </div>`).join("")}</div>`;
 }
 /* Requested (light) with funded (dark) inside it, on one scale */
+const BULLET_LEGEND = `<div class="legend" style="margin-bottom:var(--s3)"><span class="key"><span class="sw" style="background:var(--req)"></span>Requested</span><span class="key"><span class="sw" style="background:var(--navy-900)"></span>Funded (evaluated amount)</span></div>`;
 function bullets(items, opt = {}) {
-  const max = Math.max(0, ...items.map(r => Math.max(r.a, r.b))) || 1;
+  const max = opt.max || Math.max(0, ...items.map(r => Math.max(r.a, r.b))) || 1, off = opt.offset || 0;
   const vars = `${opt.lw ? `--lw:${opt.lw};` : ""}--rs:${opt.rs || "170px"};`;
-  return `<div class="legend" style="margin-bottom:var(--s3)"><span class="key"><span class="sw" style="background:var(--req)"></span>Requested</span><span class="key"><span class="sw" style="background:var(--navy-900)"></span>Funded (evaluated amount)</span></div>
-    <div class="hbars" role="list" style="${vars}">${items.map((r, i) => { const m = Math.max(r.a, r.b) || 1; return `
-    <div class="hbar" role="listitem" tabindex="0" style="--i:${i}" data-tt="${tt(...r.tip)}" aria-label="${esc(r.tip.join(", "))}"${r.open ? ` data-go="${esc(r.open)}"` : ""}>
+  const short = opt.compact;
+  return `${opt.legend === false ? "" : BULLET_LEGEND}
+    <div class="hbars${short ? " compact" : ""}" role="list" style="${vars}">${items.map((r, i) => { const m = Math.max(r.a, r.b) || 1; return `
+    <div class="hbar" role="listitem" tabindex="0" style="--i:${i + off}" data-tt="${tt(...r.tip)}" aria-label="${esc(r.tip.join(", "))}"${r.open ? ` data-go="${esc(r.open)}"` : ""}>
       <div class="hbar-label">${esc(r.label)}${r.sub ? `<small>${esc(r.sub)}</small>` : ""}</div>
       <div class="hbar-track"><div class="bb" style="--p:${(m / max).toFixed(4)}"><i class="r" style="--a:${(r.a / m).toFixed(4)}"></i><i class="f" style="--b:${(r.b / m).toFixed(4)}"></i></div>
-        <span class="hbar-val">${pesoShort(r.a)} <small>· ${pesoShort(r.b)} funded</small></span></div>
+        <span class="hbar-val">${pesoShort(r.a)} <small>· ${pesoShort(r.b)}${short ? "" : " funded"}</small></span></div>
     </div>`; }).join("")}</div>`;
 }
 function niceMax(v) { if (v <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))), f = v / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; }
@@ -770,15 +810,15 @@ const empty = (title, text) => `<div class="card empty"><h3>${esc(title)}</h3><p
 
 /* ---------------- Executive summary ---------------- */
 function slide(id, no, over, title, sub, body, link) {
-  return `<section class="slide" id="s-${id}" aria-labelledby="h-${id}">
+  return `<section class="slide" id="s-${id}" aria-labelledby="h-${id}"><div class="slide-in">
     <header class="slide-head"><p class="overline"><span class="slide-no">${String(no).padStart(2, "0")}</span>${esc(over)}</p>
       <h2 class="display-section" id="h-${id}">${title}</h2>${sub ? `<p class="slide-sub">${sub}</p>` : ""}</header>
-    ${body}${link ? `<footer class="slide-foot"><a class="more" href="${link[0]}">${esc(link[1])} ${ICON.arrow}</a></footer>` : ""}</section>`;
+    ${body}${link ? `<footer class="slide-foot"><a class="more" href="${link[0]}">${esc(link[1])} ${ICON.arrow}</a></footer>` : ""}</div></section>`;
 }
 function renderOverview() {
   const d = state.data, m = d.meta, a = agg(rows()), P = progLabel(), s = [];
   let no = 1;
-  s.push(`<section class="slide slide-cover" id="s-cover" aria-label="Cover">
+  s.push(`<section class="slide slide-cover" id="s-cover" aria-label="Cover"><div class="slide-in">
     <div class="cover">
       <svg class="cover-motif" viewBox="0 0 600 440" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
         <path d="M640 40C470 70 420 170 360 250S210 380 40 470" stroke="#e3e7fa" stroke-width="56" fill="none" stroke-linecap="round"/>
@@ -798,7 +838,7 @@ function renderOverview() {
         </div>
         <div class="cover-actions"><button type="button" class="btn btn-primary" data-action="present">${ICON.play}Start presentation</button><a class="btn btn-secondary" href="#/requests">Explore the requests</a></div>
       </div>
-    </div></section>`);
+    </div></div></section>`);
   no++;
   if (!a.projects) { s.push(slide("none", no++, P.label, "No requests in this program", null, empty("Nothing to show", "The workbook has no rows for this program yet."), null)); $("#slides").innerHTML = s.join(""); return; }
 
@@ -816,7 +856,7 @@ function renderOverview() {
       <div class="kpis">
         ${kpi(ICON.wallet, "Amount requested", cnt(a.requested, "peso", "requested"), peso(a.requested))}
         ${kpi(ICON.doc, "Requests received", cnt(a.requests, "int", "requests"), `${int(a.projects)} projects (one letter can cover several)`)}
-        ${kpi(ICON.check, "Requests funded", cnt(a.requests ? 100 * a.fundedRequests / a.requests : 0, "pct", "rate"), `${int(a.fundedRequests)} of ${int(a.requests)} requests`)}
+        ${kpi(ICON.check, "Requests funded", `${cnt(a.fundedRequests, "int", "fundedReq")}<span class="kpi-of">of ${int(a.requests)}</span>`, `${pct(a.fundedRequests, a.requests, 1)} of requests funded`)}
         ${kpi(ICON.clock, "Awaiting action", cnt(a.open, "int", "open"), `${pesoShort(a.openAmt)} · oldest ${int(a.oldest)} days`)}
       </div></div>
     <div class="card" style="margin-top:var(--s6)"><div class="card-head"><h3 class="card-heading">Where the requested amount stands</h3><p>${peso(a.requested)} in total</p></div>${segbar(parts, a.requested)}</div>`,
@@ -830,16 +870,9 @@ function renderOverview() {
       `<div class="grid g2">${a.sources.map(srcCard).join("")}</div>`, ["#/funds", "See fund source details"]));
   }
 
-  // Regions
+  // Regions: the key facts beside one compact chart of every region
   const reg = a.regions.filter(r => r.requested || r.funded).sort((x, y) => y.requested - x.requested);
-  if (reg.length) {
-    const topF = reg.slice().sort((x, y) => y.funded - x.funded)[0];
-    s.push(slide("regions", no++, "By region", `${esc(regionName(reg[0].region))} requested the most; ${esc(regionName(topF.region))} received the most`,
-      `${esc(regionName(reg[0].region))}: ${pesoShort(reg[0].requested)} requested. ${esc(regionName(topF.region))}: ${pesoShort(topF.funded)} funded. Largest request first.`,
-      `<div class="card">${bullets(reg.map(r => ({label: regionName(r.region), sub: `${r.requests} requests · ${r.open} waiting`, a: r.requested, b: r.funded, open: `#/requests?region=${r.region}`,
-        tip: [regionName(r.region), `${peso(r.requested)} requested`, `${peso(r.funded)} funded`, `${r.requests} requests, ${r.open} projects awaiting action`]})), {lw: "minmax(130px,200px)"})}</div>`,
-      ["#/regions", "See every region"]));
-  }
+  if (reg.length) s.push(slide("regions", no++, "By region", regionHeadline(reg, a), regionSub(reg, a), regionSummary(reg, a), ["#/regions", "See every region"]));
 
   // Type of funding
   if (a.types.length > 1) {
@@ -888,6 +921,41 @@ function renderOverview() {
     `<ol class="insights">${insights(a).map(t => `<li class="card">${esc(t)}</li>`).join("")}</ol>
      <div style="margin-top:var(--s6)">${reconNote()}</div>`, ["#/about", "How these figures are checked"]));
   $("#slides").innerHTML = s.join("");
+}
+function regionFacts(reg, a) {
+  const by = k => reg.slice().sort((x, y) => y[k] - x[k])[0];
+  const topR = by("requested"), topF = by("funded"), topW = by("openAmt");
+  const big = reg.filter(r => r.requested >= 0.02 * a.requested);
+  const none = reg.filter(r => r.requested > 0 && !r.funded);
+  const low = big.slice().sort((x, y) => x.funded / x.requested - y.funded / y.requested)[0];
+  const facts = [
+    {label: "Requested the most", region: topR.region, value: pesoShort(topR.requested), note: `${pct(topR.requested, a.requested)} of all requested`},
+    {label: "Received the most", region: topF.region, value: pesoShort(topF.funded), note: `funded across ${topF.requests} requests`},
+  ];
+  if (topW && topW.openAmt) facts.push({label: "Most still waiting", region: topW.region, value: pesoShort(topW.openAmt), note: `${topW.open} project${topW.open === 1 ? "" : "s"} awaiting action`, tone: "warning"});
+  if (none.length) facts.push({label: "Not funded yet", region: none.slice(0, 3).map(r => r.region), value: `${none.length} region${none.length === 1 ? "" : "s"}`, note: `${pesoShort(sum(none, r => r.requested))} requested, nothing funded`, tone: "warning"});
+  else if (low) facts.push({label: "Lowest funded share", region: low.region, value: pct(low.funded, low.requested), note: `of ${pesoShort(low.requested)} requested has been funded`, tone: "warning"});
+  return facts;
+}
+function regionHeadline(reg, a) {
+  const top = reg.slice(0, 3), share = sum(top, r => r.requested) / (a.requested || 1);
+  return reg.length > 3 ? `${esc(top.map(r => regionName(r.region)).join(", ").replace(/, ([^,]*)$/, " and $1"))} account for ${Math.round(share * 100)}% of what was requested`
+    : `${esc(regionName(reg[0].region))} requested the most`;
+}
+function regionSub(reg, a) {
+  return `${reg.length} regions asked for ${pesoShort(a.requested)}; ${pesoShort(a.funded)} has been funded. Largest request first; select a region to list its requests.`;
+}
+function regionSummary(reg, a) {
+  const facts = regionFacts(reg, a), half = Math.ceil(reg.length / 2);
+  const max = Math.max(...reg.map(r => Math.max(r.requested, r.funded))) || 1;
+  const items = reg.map(r => ({label: regionName(r.region), a: r.requested, b: r.funded, open: `#/requests?region=${r.region}`,
+    tip: [regionName(r.region), `${peso(r.requested)} requested`, `${peso(r.funded)} funded (${pct(r.funded, r.requested)})`, `${r.requests} requests · ${r.open} projects waiting`]}));
+  const name = r => Array.isArray(r) ? r.map(regionName).join(", ") : regionName(r);
+  return `<div class="reg-sum">
+    <div class="reg-facts">${facts.map(f => `<div class="card fact${f.tone ? " fact-" + f.tone : ""}"><p class="label">${esc(f.label)}</p><p class="fact-region">${esc(name(f.region))}</p><p class="fact-val"><b>${esc(f.value)}</b> ${esc(f.note)}</p></div>`).join("")}</div>
+    <div class="card reg-chart">${BULLET_LEGEND}<div class="reg-cols">${[items.slice(0, half), items.slice(half)].map((part, k) =>
+      bullets(part, {lw: "92px", rs: "150px", compact: true, legend: false, max, offset: k * half})).join("")}</div></div>
+  </div>`;
 }
 function srcCard(x) {
   return `<div class="card">
@@ -938,7 +1006,7 @@ function renderRequests() {
   on("#rs", "change", e => { R.stage = e.target.value; R.limit = 50; drawRequestRows(); });
   on("#rt", "change", e => { R.type = e.target.value; R.limit = 50; drawRequestRows(); });
   on("#exportCsv", "click", exportCsv);
-  on("#loadMore button", "click", () => { R.limit += 50; drawRequestRows(); });
+  on("#loadMore button", "click", () => { const before = Math.min(R.limit, filtered().length); R.limit += 50; drawRequestRows(before); });
   $$("#reqTable th button.sort").forEach(b => b.addEventListener("click", () => { const k = b.dataset.k; R.dir = R.sort === k ? -R.dir : (["requested", "evaluated", "date"].includes(k) ? -1 : 1); R.sort = k; drawRequestRows(); }));
   drawRequestRows();
 }
@@ -950,10 +1018,12 @@ function filtered() {
     (!R.q || [r.id, r.project, r.equipment, r.region, r.status, r.funded_under].join(" ").toLowerCase().includes(R.q)))
     .sort((a, b) => { const x = val(a), y = val(b); return (x > y ? 1 : x < y ? -1 : 0) * R.dir; });
 }
-function drawRequestRows() {
+function drawRequestRows(keepFirst = 0) {
   const R = state.req, list = filtered(), shown = list.slice(0, R.limit), all = state.data.records;
-  $("#reqSummary").innerHTML = `Showing <strong>${int(list.length)}</strong> of ${int(rows().length)} projects · <strong>${peso(sum(list, r => r.requested))}</strong> requested · ${peso(sum(list.filter(r => r.stage === "Funded"), r => r.evaluated))} funded`;
-  $("#reqTable tbody").innerHTML = shown.length ? shown.map(r => `<tr>
+  $("#reqSummary").innerHTML = `Showing <strong>${cnt(list.length, "int", "rq-n")}</strong> of ${int(rows().length)} projects · <strong>${cnt(sum(list, r => r.requested), "pesoFull", "rq-req")}</strong> requested · ${cnt(sum(list.filter(r => r.stage === "Funded"), r => r.evaluated), "pesoFull", "rq-fund")} funded`;
+  $$("#reqSummary [data-count]").forEach(el => countUp(el));
+  const body = $("#reqTable tbody");
+  body.innerHTML = shown.length ? shown.map((r, i) => `<tr class="${i < keepFirst ? "keep" : ""}" style="--r:${Math.max(0, i - keepFirst)}">
     <td><button class="row-btn" data-open="${all.indexOf(r)}" aria-label="Open details for ${esc(r.project)}, control number ${esc(r.id)}">${esc(r.id)}</button></td>
     <td style="white-space:nowrap">${fmtDate(r.date)}</td>
     <td>${esc(r.project)}${r.equipment ? `<div class="muted" style="font-size:12.5px">${esc(r.equipment)}</div>` : ""}</td>
@@ -963,8 +1033,9 @@ function drawRequestRows() {
     <td class="r">${r.evaluated == null ? '<span class="muted">—</span>' : peso(r.evaluated)}</td>
     <td>${chip(r.stage, r.tone)}${r.stage === "Funded" && r.funded_under ? `<div class="muted" style="font-size:12.5px;margin-top:2px">${esc(r.funded_under)}</div>` : ""}</td></tr>`).join("")
     : `<tr><td colspan="8" class="muted" style="text-align:center;padding:var(--s8)">No requests match these filters.</td></tr>`;
+  body.classList.remove("rows-in"); if (motionOn()) { void body.offsetWidth; body.classList.add("rows-in"); }
   $("#loadMore").hidden = list.length <= R.limit;
-  $$("#reqTable thead th").forEach(h => { const on = h.dataset.k === R.sort; h.setAttribute("aria-sort", on ? (R.dir > 0 ? "ascending" : "descending") : "none"); $(".arr", h).textContent = on ? (R.dir > 0 ? "▲" : "▼") : ""; });
+  $$("#reqTable thead th").forEach(h => { const on = h.dataset.k === R.sort; h.setAttribute("aria-sort", on ? (R.dir > 0 ? "ascending" : "descending") : "none"); const arr = $(".arr", h); arr.textContent = "▲"; arr.classList.toggle("off", !on); arr.classList.toggle("desc", on && R.dir < 0); });
 }
 function exportCsv() {
   const cols = ["control_no", "date_received", "project", "equipment", "region", "program", "type", "requested", "evaluated", "funded_under", "status"];
@@ -972,6 +1043,7 @@ function exportCsv() {
   const lines = [cols.join(",")].concat(filtered().map(r => [r.id, r.date, r.project, r.equipment, regionName(r.region), r.program, r.type, r.requested ?? "", r.evaluated ?? "", r.funded_under, r.stage].map(q).join(",")));
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + lines.join("\n")], {type: "text/csv"}));
   a.download = `operational-funds-${state.program}-${asOf()}.csv`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast(`Exported ${int(lines.length - 1)} rows to ${a.download}`);
 }
 function openRequest(i) {
   const r = state.data.records[i]; if (!r) return;
@@ -1084,7 +1156,27 @@ new IntersectionObserver(([e]) => $("#ctx").classList.toggle("stuck", e.intersec
 /* ---------------- Presentation mode ---------------- */
 let slideEls = [], current = 0, observer = null, shownSlide = -1;
 function showSlide(i) { if (i === shownSlide) return; shownSlide = i; const el = slideEls[i]; if (!el) return; if (el.id === "s-cover") enterCover(); else build(el, 240); }
+/* Fill the screen: each slide is zoomed as large as it can go (up to 1.9x) without
+   running past the presentation bar, like a projector zoomed to the wall. */
+function fitSlides() {
+  if (!document.body.classList.contains("presenting")) return;
+  const availH = innerHeight - 40 - 92;
+  $$("#slides .slide-in").forEach(inner => {
+    inner.style.zoom = 1;
+    const cs = getComputedStyle(inner.parentElement);
+    const roomW = inner.parentElement.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    let z = Math.max(1, Math.min(1.9, roomW / 860));
+    for (let k = 0; k < 5; k++) {
+      inner.style.zoom = z;
+      const h = inner.getBoundingClientRect().height;
+      if (h <= availH || z <= 0.7) break;
+      z = Math.max(0.7, Math.floor(z * (availH / h) * 0.99 * 100) / 100);
+    }
+  });
+}
+function unfitSlides() { $$("#slides .slide-in").forEach(inner => inner.style.zoom = ""); }
 function setupSlides(keep) {
+  fitSlides(); fitSegLabels();
   slideEls = $$("#slides .slide"); shownSlide = -1; if (!keep) current = 0; current = Math.min(current, slideEls.length - 1);
   if (motionOn()) slideEls.forEach((s, i) => { if (i !== current) s.classList.add("pending"); });
   observer && observer.disconnect();
@@ -1095,17 +1187,31 @@ function setupSlides(keep) {
 }
 function updateHud() { $("#hudCount").textContent = `${current + 1} / ${slideEls.length}`; $("#progress").style.setProperty("--p", ((current + 1) / slideEls.length).toFixed(4)); }
 function go(i) { current = Math.max(0, Math.min(slideEls.length - 1, i)); slideEls[current].scrollIntoView({behavior: motionOn() ? "smooth" : "auto"}); updateHud(); }
+/* Big view changes cross-fade: the browser's view transition where it has one, a fade otherwise */
+function crossfade(change) {
+  if (motionOn() && document.startViewTransition) { document.startViewTransition(change); return; }
+  change();
+  if (motionOn()) { document.body.classList.remove("pres-in"); void document.body.offsetWidth; document.body.classList.add("pres-in"); setTimeout(() => document.body.classList.remove("pres-in"), 420); }
+}
 function startPresenting() {
   if (location.hash && !location.hash.startsWith("#/overview")) location.hash = "#/overview";
-  document.documentElement.classList.add("presenting"); document.body.classList.add("presenting");
-  closeNav(); current = 0; window.scrollTo(0, 0); setupSlides(); requestAnimationFrame(() => placeTabs(true));
+  crossfade(() => {
+    document.documentElement.classList.add("presenting"); document.body.classList.add("presenting");
+    closeNav(); current = 0; window.scrollTo(0, 0); setupSlides(); requestAnimationFrame(() => placeTabs(true));
+  });
   if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
 }
+let leaving = false;
 function stopPresenting() {
-  document.documentElement.classList.remove("presenting"); document.body.classList.remove("presenting");
-  observer && observer.disconnect(); slideEls.forEach(s => s.classList.remove("pending", "is-building"));
+  if (leaving || !document.body.classList.contains("presenting")) return;
+  leaving = true;
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-  route();
+  crossfade(() => {
+    leaving = false;
+    document.documentElement.classList.remove("presenting"); document.body.classList.remove("presenting");
+    observer && observer.disconnect(); slideEls.forEach(s => s.classList.remove("pending", "is-building")); unfitSlides();
+    route();
+  });
 }
 document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && document.body.classList.contains("presenting")) stopPresenting(); });
 document.addEventListener("keydown", e => {
@@ -1134,7 +1240,7 @@ document.addEventListener("click", e => {
 document.addEventListener("keydown", e => { const g = e.target.closest && e.target.closest("[data-go]"); if (g && e.key === "Enter" && !document.body.classList.contains("presenting")) location.hash = g.dataset.go; });
 $("#detail").addEventListener("cancel", e => { e.preventDefault(); closeDlg(); });
 window.addEventListener("hashchange", route);
-window.addEventListener("resize", () => requestAnimationFrame(() => { fitSegLabels(); placeTabs(true); }));
+window.addEventListener("resize", () => requestAnimationFrame(() => { fitSlides(); fitSegLabels(); placeTabs(true); if (document.body.classList.contains("presenting") && slideEls[current]) slideEls[current].scrollIntoView(); }));
 
 /* ---------------- Pane spotlight: a faint light follows the pointer inside the hovered pane ---------------- */
 let spotRaf = 0;
