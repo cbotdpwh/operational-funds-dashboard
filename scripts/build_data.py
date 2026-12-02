@@ -65,6 +65,13 @@ STAGES = {
 # --------------------------------------------------------------------------- #
 # Getting the workbook
 # --------------------------------------------------------------------------- #
+def clean_id(value):
+    """Accepts the bare ID or a whole Google link, with stray spaces or quotes."""
+    v = str(value or "").strip().strip('"\'').strip()
+    m = re.search(r"/d/([A-Za-z0-9_-]{20,})", v) or re.search(r"[?&]id=([A-Za-z0-9_-]{20,})", v)
+    return m.group(1) if m else v
+
+
 def looks_like_xlsx(data):
     return data[:2] == b"PK"
 
@@ -313,9 +320,11 @@ def main():
             blob = fh.read()
         print(f"Reading {args.xlsx}")
     else:
-        file_id = os.environ.get("FILE_ID", "").strip()
+        file_id = clean_id(os.environ.get("FILE_ID", ""))
         if not file_id:
-            sys.exit("FILE_ID is not set. Add it under Settings > Secrets and variables > Actions.")
+            sys.exit("FILE_ID is empty. Add a repository secret named FILE_ID under Settings > Secrets and "
+                     "variables > Actions > Secrets tab > New repository secret, with the workbook's ID as its value.")
+        print(f"FILE_ID received ({len(file_id)} characters)")
         key = os.environ.get("GCP_SA_KEY", "").strip()
         try:
             blob = download_service_account(file_id, key) if key else download_shared(file_id)
@@ -334,7 +343,7 @@ def main():
 
     allotments = []
     try:
-        allotments = fetch_allotments(os.environ.get("SHEET_ID", "").strip())
+        allotments = fetch_allotments(clean_id(os.environ.get("SHEET_ID", "")))
     except Exception as exc:
         notes.append({"tone": "info", "title": "MOOE allotments not loaded", "text": str(exc)[:200]})
 
