@@ -7,6 +7,13 @@
 <meta name="description" content="Executive dashboard of DbA and OKB operational fund requests: amounts requested, funded and still awaiting action, by region, type and fund source.">
 <meta name="theme-color" content="#243954">
 <link rel="icon" type="image/png" href="assets/dpwh-seal-80.png">
+<script>
+/* Animations follow the device's "reduce motion" setting unless the viewer has chosen with the
+   Animations switch (remembered on this device). Set here so the first paint is already right. */
+try { var mc = localStorage.getItem("ofs-motion");
+  if (mc === "off" || (!mc && matchMedia("(prefers-reduced-motion: reduce)").matches)) document.documentElement.classList.add("no-motion");
+} catch (e) { if (matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("no-motion"); }
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
@@ -34,8 +41,10 @@
   --m-ease:cubic-bezier(.2,.8,.2,1);--m-ease-io:cubic-bezier(.65,0,.35,1);--m-ease-enter:cubic-bezier(.22,1,.36,1);--m-ease-tab:cubic-bezier(.3,.9,.3,1);
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--text);font:400 15px/1.5 var(--f-body);-webkit-font-smoothing:antialiased}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;overscroll-behavior-y:none}
+html.no-motion{scroll-behavior:auto}
+body{margin:0;padding-top:var(--topbar);background:var(--bg);color:var(--text);font:400 15px/1.5 var(--f-body);-webkit-font-smoothing:antialiased;overscroll-behavior-y:none}
+body.presenting{padding-top:0}
 h1,h2,h3{color:var(--navy-900);margin:0}
 p{margin:0}
 a{color:var(--primary)}
@@ -70,7 +79,7 @@ button{font:inherit;color:inherit}
 .tag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:var(--r-badge);background:var(--blue-050);color:var(--navy-800);font:600 12px/1.5 var(--f-body);white-space:nowrap}
 
 /* ---------- App shell ---------- */
-.topbar{position:sticky;top:0;z-index:40;height:var(--topbar);display:flex;align-items:center;gap:var(--s3);padding:0 var(--s6);background:var(--surface);border-bottom:1px solid var(--border)}
+.topbar{position:fixed;top:0;left:0;right:0;z-index:40;height:var(--topbar);display:flex;align-items:center;gap:var(--s3);padding:0 var(--s6);background:var(--surface);border-bottom:1px solid var(--border)}
 .topbar::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:linear-gradient(90deg,var(--navy-900) 0 82%,var(--orange-500) 82% 100%)}
 .brand{display:flex;align-items:center;gap:var(--s3);text-decoration:none;min-width:0}
 .brand img{width:40px;height:40px;flex:none}
@@ -80,6 +89,14 @@ button{font:inherit;color:inherit}
 .topbar-right{margin-left:auto;display:flex;align-items:center;gap:var(--s4)}
 .menu-btn{display:none;width:44px;height:44px;border:1px solid var(--border);background:var(--surface);border-radius:var(--r-input);align-items:center;justify-content:center;cursor:pointer;flex:none}
 .menu-btn svg{width:20px;height:20px}
+.motion-btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 12px;border:1px solid var(--border);border-radius:var(--r-pill);background:var(--surface);color:var(--navy-900);font:600 13px/1 var(--f-body);cursor:pointer;white-space:nowrap;
+  transition:background-color var(--m-out) var(--m-ease),border-color var(--m-out) var(--m-ease),transform var(--m-press) var(--m-ease)}
+.motion-btn:hover{background:var(--blue-050);border-color:var(--border-strong)}
+.motion-btn:active{transform:scale(.97)}
+.motion-btn .sw2{position:relative;width:30px;height:18px;border-radius:999px;background:var(--neutral-bg);border:1px solid var(--border-strong);transition:background-color .2s var(--m-ease),border-color .2s var(--m-ease)}
+.motion-btn .sw2::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(31,49,73,.35);transition:transform .2s var(--m-ease)}
+.motion-btn[aria-pressed="true"] .sw2{background:var(--navy-900);border-color:var(--navy-900)}
+.motion-btn[aria-pressed="true"] .sw2::after{transform:translateX(12px)}
 .fresh{display:inline-flex;align-items:center;gap:6px;font:500 13px/1.4 var(--f-body);color:var(--muted);white-space:nowrap}
 .fresh .dot{width:8px;height:8px;border-radius:50%;background:var(--success)}
 .fresh.stale{color:var(--warning)}.fresh.stale .dot{background:var(--warning)}
@@ -97,7 +114,7 @@ button{font:inherit;color:inherit}
 .side-foot{margin-top:auto;padding:var(--s4) var(--s3) 0;border-top:1px solid rgba(255,255,255,.12);font-size:12.5px;line-height:1.5;color:rgba(255,255,255,.7)}
 .side-foot strong{display:block;color:#fff;font-weight:600;margin-bottom:2px}
 .scrim{display:none}
-main{margin-left:var(--sidebar);padding:0 var(--s8) var(--s8);min-height:calc(100vh - var(--topbar))}
+main{margin-left:var(--sidebar);padding:0 var(--s8) var(--s8);min-height:calc(100vh - var(--topbar));min-height:calc(100dvh - var(--topbar))}
 .page{max-width:var(--content-max);margin:0 auto}
 .page[hidden]{display:none}
 .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--s4);flex-wrap:wrap;margin-bottom:var(--s8)}
@@ -339,6 +356,9 @@ dialog::backdrop{background:rgba(39,38,60,.45)}
 .toast[hidden]{display:none}
 .toast .g{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--success-bg);color:var(--success);font-weight:700;flex:none}
 .toast.out{animation:m-out var(--m-close) var(--m-ease) forwards}
+.toast button{all:unset;cursor:pointer;margin-left:4px;padding:8px 12px;border-radius:var(--r-input);background:#fff;color:var(--navy-900);font:600 13px/1 var(--f-body);white-space:nowrap}
+.toast button:hover{background:var(--blue-100)}
+.toast button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 body.presenting .toast{bottom:88px}
 
 /* ---------- Presentation mode ---------- */
@@ -347,7 +367,7 @@ body.presenting .topbar,body.presenting .sidebar,body.presenting .ctx,body.prese
 body.presenting main{margin:0;padding:0}
 html.presenting{scroll-snap-type:y mandatory}
 body.presenting .page[data-page="overview"]{max-width:none;display:block!important}
-body.presenting .slide{min-height:100vh;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:center;padding:40px max(48px,calc((100vw - 1680px)/2)) 92px;border-top:0}
+body.presenting .slide{min-height:100vh;min-height:100dvh;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:center;padding:40px max(48px,calc((100vw - 1680px)/2)) 92px;border-top:0}
 body.presenting .slide-in{width:100%}
 body.presenting .cover{min-height:0;padding:var(--s12) var(--s16)}
 body.presenting .cover-actions{display:none}
@@ -489,6 +509,8 @@ body.presenting .slide.pending .segbar{clip-path:inset(0 100% 0 0)}
   .kpi-value{font-size:22px}
   .kpi-sub{font-size:12px}
   .fresh .txt-long,.brand-top{display:none}
+  .motion-btn .motion-lbl{display:none}
+  .motion-btn{padding:0 10px;height:44px}
   .display-hero{font-size:44px}
   .display-section{font-size:29px}
   .cover{padding:var(--s6) var(--s4);min-height:0}
@@ -514,14 +536,11 @@ body.presenting .slide.pending .segbar{clip-path:inset(0 100% 0 0)}
   .waitlist .age{grid-column:2/4}
   .hide-sm{display:none}
 }
-@media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  *,*::before,*::after{animation:none!important;transition-duration:0s!important}
-  .card:hover,.btn:hover,.btn:active,.tab:active,.icon-btn:active,.hud button:active{transform:none!important}
-  body.presenting .slide.pending .slide-head>*,body.presenting .slide.pending :is(.hbar-val,.col-cap,.waitlist li){opacity:1}
-  body.presenting .slide.pending :is(.hbar-fill,.bb,.meter i,.col-bar){transform:none}
-  body.presenting .slide.pending .segbar{clip-path:none}
-}
+html.no-motion *,html.no-motion *::before,html.no-motion *::after{animation:none!important;transition-duration:0s!important}
+html.no-motion :is(.card:hover,.btn:hover,.btn:active,.tab:active,.icon-btn:active,.hud button:active,.kpi:hover,.fact:hover){transform:none!important}
+html.no-motion body.presenting .slide.pending .slide-head>*,html.no-motion body.presenting .slide.pending :is(.hbar-val,.col-cap,.waitlist li){opacity:1}
+html.no-motion body.presenting .slide.pending :is(.hbar-fill,.bb,.meter i,.col-bar){transform:none}
+html.no-motion body.presenting .slide.pending .segbar{clip-path:none}
 @media print{
   .topbar,.sidebar,.ctx,.hud,.progress,.slide-foot,.cover-actions{display:none!important}
   main{margin:0;padding:0}
@@ -544,6 +563,7 @@ body.presenting .slide.pending .segbar{clip-path:inset(0 100% 0 0)}
     <span class="brand-text"><span class="brand-top">Department of Public Works and Highways</span><span class="brand-name">Operational Funds Status</span></span>
   </a>
   <div class="topbar-right">
+    <button type="button" class="motion-btn" id="motionBtn" aria-pressed="true"><span class="sw2" aria-hidden="true"></span><span class="motion-lbl">Animations</span></button>
     <span class="fresh" id="fresh" role="status"><span class="dot" aria-hidden="true"></span><span class="fresh-txt">Loading…</span></span>
     <button type="button" class="btn btn-primary present-top hide-sm" data-action="present">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4M8 20h8M10 8.5v4l3.5-2z"/></svg>
@@ -611,7 +631,7 @@ body.presenting .slide.pending .segbar{clip-path:inset(0 100% 0 0)}
 
 <dialog id="detail" aria-labelledby="dlgTitle"></dialog>
 <div id="tip" role="tooltip" aria-hidden="true"></div>
-<div class="toast" id="toast" role="status" aria-live="polite" hidden><span class="g" aria-hidden="true">✓</span><span id="toastTxt"></span></div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden><span class="g" aria-hidden="true">✓</span><span id="toastTxt"></span><button type="button" id="toastAct" hidden></button></div>
 
 <script>
 "use strict";
@@ -663,7 +683,26 @@ const PROGRAMS = [
 
 /* ---------------- Motion helpers ---------------- */
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)");
-const motionOn = () => !REDUCED.matches;
+const motionOn = () => !document.documentElement.classList.contains("no-motion");
+const storedMotion = () => { try { return localStorage.getItem("ofs-motion"); } catch (e) { return null; } };
+function syncMotionBtn() {
+  const on = motionOn(), b = $("#motionBtn"); if (!b) return;
+  b.setAttribute("aria-pressed", String(on));
+  b.setAttribute("aria-label", `Animations ${on ? "on" : "off"}`);
+  b.dataset.tt = JSON.stringify(["Animations " + (on ? "on" : "off"), on ? "Select to turn transitions and animations off" : "Select to turn transitions and animations on"]);
+}
+function setMotion(on, remember = true) {
+  document.documentElement.classList.toggle("no-motion", !on);
+  if (remember) { try { localStorage.setItem("ofs-motion", on ? "on" : "off"); } catch (e) {} }
+  syncMotionBtn();
+  if (on && state.data && !document.body.classList.contains("presenting")) {
+    state.last = {};
+    const pg = $(".page:not([hidden])");
+    if (pg) { pg.classList.remove("page-in"); void pg.offsetWidth; pg.classList.add("page-in"); clearTimeout(pg._pt); pg._pt = setTimeout(() => pg.classList.remove("page-in"), 1000); build(pg); }
+    if (pg && pg.dataset.page === "overview") enterCover();
+  }
+}
+REDUCED.addEventListener("change", () => { if (!storedMotion()) setMotion(!REDUCED.matches, false); });
 const FINE = matchMedia("(hover: hover) and (pointer: fine)");
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const FMT = {peso: pesoShort, pesoFull: peso, int: v => int(v), pct: v => (Math.round(v * 10) / 10).toFixed(1) + "%"};
@@ -1372,10 +1411,12 @@ function newVersionAvailable() {
   setTimeout(() => { document.body.classList.add("fading"); setTimeout(() => location.reload(), 160); }, 1600);
 }
 let checking = false, toastTimer = 0;
-function toast(msg) {
-  const t = $("#toast"); $("#toastTxt").textContent = msg; t.classList.remove("out"); t.hidden = false;
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => { if (!motionOn()) { t.hidden = true; return; } t.classList.add("out"); setTimeout(() => { t.hidden = true; t.classList.remove("out"); }, 140); }, 6000);
+function toast(msg, action, ms = 6000) {
+  const t = $("#toast"), b = $("#toastAct"); $("#toastTxt").textContent = msg; t.classList.remove("out"); t.hidden = false;
+  b.hidden = !action; if (action) { b.textContent = action.label; b.onclick = () => { action.run(); hideToast(); }; }
+  clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, ms);
 }
+function hideToast() { const t = $("#toast"); if (t.hidden) return; if (!motionOn()) { t.hidden = true; return; } t.classList.add("out"); setTimeout(() => { t.hidden = true; t.classList.remove("out"); }, 140); }
 async function checkForUpdate() {
   if (checking || document.hidden || !state.data) return;
   checking = true;
@@ -1406,7 +1447,13 @@ document.addEventListener("fullscreenchange", () => { if (reloadWhenFree && !doc
 setInterval(checkForUpdate, CHECK_EVERY);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) checkForUpdate(); });
 
-load().catch(showError);
+$("#motionBtn").addEventListener("click", () => setMotion(!motionOn()));
+syncMotionBtn();
+load().then(() => {
+  /* The device asked for reduced motion and the viewer hasn't chosen yet: say so once per visit */
+  let seen = false; try { seen = sessionStorage.getItem("ofs-motion-note") === "1"; sessionStorage.setItem("ofs-motion-note", "1"); } catch (e) {}
+  if (!motionOn() && !storedMotion() && !seen) toast("Animations are off because this device is set to reduce motion.", {label: "Turn on animations", run: () => setMotion(true)}, 12000);
+}).catch(showError);
 </script>
 </body>
 </html>
