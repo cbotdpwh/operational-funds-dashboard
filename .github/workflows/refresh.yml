@@ -45,11 +45,13 @@ jobs:
           # Read from Secrets first, then from Variables, so either tab works.
           FILE_ID: ${{ secrets.FILE_ID || vars.FILE_ID }}         # the workbook in Google Drive (ID or full link)
           GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}                   # optional: service account instead of a shared link
+          BUILD: ${{ github.sha }}                                # lets open pages notice a newer version
         run: python scripts/build_data.py --out site/data/dashboard.json
 
       - name: Assemble the website
         run: |
           cp index.html site/
+          sed -i "s/__BUILD__/${GITHUB_SHA::7}/" site/index.html
           cp -r assets site/
 
       - name: Package the website for GitHub Pages

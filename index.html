@@ -1299,6 +1299,7 @@ function stopPresenting() {
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   crossfade(() => {
     leaving = false;
+    if (reloadWhenFree) setTimeout(newVersionAvailable, 600);
     document.documentElement.classList.remove("presenting"); document.body.classList.remove("presenting");
     observer && observer.disconnect(); slideEls.forEach(s => s.classList.remove("pending", "is-building")); unfitSlides();
     route();
@@ -1361,6 +1362,15 @@ window.addEventListener("scroll", () => tip.classList.remove("on"), {passive: tr
    GitHub rebuilds data/dashboard.json on its schedule; every 10 minutes (and whenever the
    tab comes back into view) the page checks for a newer file and redraws in place. */
 const CHECK_EVERY = 10 * 60 * 1000;
+/* The build stamp is written in by GitHub when it publishes. If the data file says a newer
+   build is live, this open page fades out and reloads itself (after a presentation ends). */
+const BUILD = "__BUILD__";
+let reloadWhenFree = false;
+function newVersionAvailable() {
+  if (document.body.classList.contains("presenting") || $("#detail").open) { reloadWhenFree = true; return; }
+  toast("A new version of the dashboard was published. Loading it now…");
+  setTimeout(() => { document.body.classList.add("fading"); setTimeout(() => location.reload(), 160); }, 1600);
+}
 let checking = false, toastTimer = 0;
 function toast(msg) {
   const t = $("#toast"); $("#toastTxt").textContent = msg; t.classList.remove("out"); t.hidden = false;
@@ -1373,6 +1383,7 @@ async function checkForUpdate() {
     const res = await fetch("data/dashboard.json?t=" + Date.now(), {cache: "no-store"});
     if (!res.ok) return;
     const fresh = await res.json();
+    if (fresh.meta.build && !BUILD.startsWith("__") && fresh.meta.build !== BUILD) { newVersionAvailable(); return; }
     if (fresh.meta.generated_at === state.data.meta.generated_at) { renderChrome(); return; }
     if ($("#detail").open) { state.pending = fresh; return; }
     applyUpdate(fresh);
@@ -1390,7 +1401,8 @@ function applyUpdate(fresh) {
   if (document.body.classList.contains("presenting")) refreshSlides();
   toast(`Figures updated · report as of ${fmtDate(fresh.meta.report_as_of)}, refreshed ${fmtStamp(fresh.meta.generated_at)}`);
 }
-$("#detail").addEventListener("close", () => { if (state.pending) applyUpdate(state.pending); });
+$("#detail").addEventListener("close", () => { if (reloadWhenFree) newVersionAvailable(); else if (state.pending) applyUpdate(state.pending); });
+document.addEventListener("fullscreenchange", () => { if (reloadWhenFree && !document.body.classList.contains("presenting")) setTimeout(newVersionAvailable, 600); });
 setInterval(checkForUpdate, CHECK_EVERY);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) checkForUpdate(); });
 

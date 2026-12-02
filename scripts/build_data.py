@@ -337,6 +337,7 @@ def main():
         "meta": {
             "title": CONFIG.get("dashboard_title"), "organization": CONFIG.get("organization"),
             "generated_at": now.isoformat(timespec="seconds"),
+            "build": os.environ.get("BUILD", "")[:7],
             "report_as_of": as_of.isoformat() if as_of else None, "reference": ref,
             "stale_after_hours": CONFIG.get("stale_after_hours", 30),
             "refresh_schedule": CONFIG.get("refresh_schedule_text"),
