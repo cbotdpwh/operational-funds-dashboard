@@ -389,8 +389,8 @@ th button.sort .arr.desc{transform:rotate(180deg)}
 th button.sort .arr.off{opacity:0;transform:translateY(-3px)}
 .load-more:not([hidden]){animation:m-fade 240ms var(--m-ease) both}
 body.presenting .hud{animation:m-hud 420ms var(--m-ease-enter) both}
-body.pres-in #slides{animation:m-fade 360ms var(--m-ease) both}
-::view-transition-old(root),::view-transition-new(root){animation-duration:360ms;animation-timing-function:cubic-bezier(.22,1,.36,1)}
+body.fading :is(main,.topbar,.sidebar){opacity:0;transition:opacity 140ms var(--m-ease)}
+body.pres-in :is(main,.topbar,.sidebar){animation:m-fade 360ms var(--m-ease) both}
 .menu-btn svg path{transform-box:fill-box;transform-origin:center;transition:transform var(--m-slide) var(--m-ease),opacity var(--m-out) var(--m-ease)}
 .menu-btn[aria-expanded="true"] .l1{transform:translateY(6px) rotate(45deg)}
 .menu-btn[aria-expanded="true"] .l2{opacity:0;transform:scaleX(.2)}
@@ -864,8 +864,7 @@ function renderOverview() {
 
   // Fund sources
   if (a.sources.length) {
-    const tot = sum(a.sources, x => x.amount), top = a.sources.slice().sort((x, y) => y.amount - x.amount)[0];
-    s.push(slide("sources", no++, "Fund sources", `${esc(srcName(top.name))} carries ${pct(top.amount, tot)} of the funds released`,
+    s.push(slide("sources", no++, "Fund sources", "Funds released by source",
       "Released amounts by the fund each request was charged to.",
       `<div class="grid g2">${a.sources.map(srcCard).join("")}</div>`, ["#/funds", "See fund source details"]));
   }
@@ -1187,11 +1186,16 @@ function setupSlides(keep) {
 }
 function updateHud() { $("#hudCount").textContent = `${current + 1} / ${slideEls.length}`; $("#progress").style.setProperty("--p", ((current + 1) / slideEls.length).toFixed(4)); }
 function go(i) { current = Math.max(0, Math.min(slideEls.length - 1, i)); slideEls[current].scrollIntoView({behavior: motionOn() ? "smooth" : "auto"}); updateHud(); }
-/* Big view changes cross-fade: the browser's view transition where it has one, a fade otherwise */
-function crossfade(change) {
-  if (motionOn() && document.startViewTransition) { document.startViewTransition(change); return; }
-  change();
-  if (motionOn()) { document.body.classList.remove("pres-in"); void document.body.offsetWidth; document.body.classList.add("pres-in"); setTimeout(() => document.body.classList.remove("pres-in"), 420); }
+/* Big view changes fade out for 140 ms, switch, then fade back in (no reliance on browser view transitions) */
+async function crossfade(change) {
+  if (!motionOn()) { change(); return; }
+  const b = document.body;
+  b.classList.remove("pres-in"); b.classList.add("fading");
+  await sleep(140);
+  try { change(); } finally {
+    b.classList.remove("fading"); void b.offsetWidth; b.classList.add("pres-in");
+    setTimeout(() => b.classList.remove("pres-in"), 420);
+  }
 }
 function startPresenting() {
   if (location.hash && !location.hash.startsWith("#/overview")) location.hash = "#/overview";
